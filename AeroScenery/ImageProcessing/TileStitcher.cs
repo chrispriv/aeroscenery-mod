@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Serialization;
@@ -85,6 +86,9 @@ namespace AeroScenery.ImageProcessing
                     // Calculate the size of our stitched images in each direction
                     var imageSizeX = maxTilesPerStitchedImageX * tileWidth;
                     var imageSizeY = maxTilesPerStitchedImageY * tileHeight;
+                    double stitchMegabytes = (imageSizeX * (double)imageSizeY * 4.0) / (1024.0 * 1024.0);
+                    log.InfoFormat("Stitch canvas {0}x{1} px ({2:0} MB). Low-RAM PCs can misplace tiles if GDI+ DrawImage is used on this size.",
+                        imageSizeX, imageSizeY, stitchMegabytes);
 
                     // Calculate how many images we need
                     var requiredStitchedImagesX = (int)Math.Ceiling((float)numberOfTilesX / (float)maxTilesPerStitchedImageX);
@@ -118,12 +122,12 @@ namespace AeroScenery.ImageProcessing
                             double southLatitude = 500;
                             double eastLongitude = -500;
 
-                            using (Bitmap bitmap = new System.Drawing.Bitmap(imageSizeX, imageSizeY))
+                            try
+                            {
+                            using (Bitmap bitmap = new System.Drawing.Bitmap(imageSizeX, imageSizeY, PixelFormat.Format32bppArgb))
                             {
                                 bitmap.MakeTransparent();
 
-                                using (Graphics g = Graphics.FromImage(bitmap))
-                                {
                                     tileStitcherProgress.CurrentTilesRenderedForCurrentStitchedImage = 0;
 
                                     // Work left to right, top to bottom
@@ -174,43 +178,21 @@ namespace AeroScenery.ImageProcessing
                                                 var imageTileFilename = tileDownloadDirectory + imageTileData.FileName + "." + imageTileData.ImageExtension;
 
                                                 Bitmap tile = null;
-                                                Image tileImage = null;
 
                                                 try
                                                 {
-                                                    //tile = Image.FromFile(imageTileFilename); 
-                                                    tileImage = Image.FromFile(imageTileFilename);
-                                                    tile = new Bitmap(tileImage);
+                                                    tile = new Bitmap(imageTileFilename);
 
-                                                    if (tile != null)
-                                                    {
-                                                        if (tile.HorizontalResolution != 96f || tile.VerticalResolution != 96f)
-                                                        {
-                                                            ImageCodecInfo jgpEncoder = GetEncoder(ImageFormat.Jpeg);
-                                                            System.Drawing.Imaging.Encoder myEncoder = System.Drawing.Imaging.Encoder.Quality;
+                                                    int imagePointX = xIx * imageTileData.Width;
+                                                    int imagePointY = yIx * imageTileData.Height;
 
-                                                            var myEncoderParameters = new EncoderParameters(1);
-                                                            var myEncoderParameter = new EncoderParameter(myEncoder, 100L);
-                                                            myEncoderParameters.Param[0] = myEncoderParameter;
-
-                                                            tile.SetResolution(96.0f, 96.0f);
-                                                        }
-
-                                                        var imagePointX = (xIx * imageTileData.Width);
-                                                        var imagePointY = (yIx * imageTileData.Width);
-
-                                                        g.DrawImage(tile, new PointF(imagePointX, imagePointY));
-                                                        tileStitcherProgress.CurrentTilesRenderedForCurrentStitchedImage++;
-                                                        progress.Report(tileStitcherProgress);
-
-                                                    }
-
-                                                    tile.Dispose();
+                                                    CopyTilePixels(bitmap, tile, imagePointX, imagePointY);
+                                                    tileStitcherProgress.CurrentTilesRenderedForCurrentStitchedImage++;
+                                                    progress.Report(tileStitcherProgress);
                                                 }
-                                                catch (Exception)
+                                                catch (Exception ex)
                                                 {
-                                                    // The image file was probably invalid, but there's not a lot we can do
-                                                    // Leave it transparent
+                                                    log.Error("Failed to copy image tile into the stitched image: " + imageTileFilename, ex);
                                                 }
                                                 finally
                                                 {
@@ -227,11 +209,6 @@ namespace AeroScenery.ImageProcessing
                                                     {
                                                         tile.Dispose();
                                                     }
-
-                                                    if (tileImage != null)
-                                                    {
-                                                        tileImage.Dispose();
-                                                    }
                                                 }
 
                                             }
@@ -243,8 +220,6 @@ namespace AeroScenery.ImageProcessing
                                             rowsUsed++;
                                         }
                                     }
-
-                                }
 
                                 var stitchFilename = String.Format("{0}_{1}_stitch_{2}_{3}.png", imageSource, zoomLevel, stitchedImagesXIx + 1, stitchedImagesYIx + 1);
                                 var stitchedImage = new StitchedImage();
@@ -435,7 +410,23 @@ namespace AeroScenery.ImageProcessing
 
                                 this.SaveStitchedImageAeroFile(this.stitchedImageXmlSerializer, stitchedImage, stitchedTilesDirectory);
                             }
+                            }
+                            catch (OutOfMemoryException ex)
+                            {
+                                log.Error(String.Format(
+                                    "Not enough memory to stitch a {0}x{1} image (~{2:0} MB). Reduce Max tiles per stitched image in Settings.",
+                                    imageSizeX, imageSizeY, stitchMegabytes), ex);
+                                var messageBox = new CustomMessageBox(
+                                    "Not enough memory to stitch images at the current Max tiles per stitched image setting. Try 32 or 24 in Settings.",
+                                    "AeroScenery",
+                                    MessageBoxIcon.Error);
+                                messageBox.ShowDialog();
+                                return;
+                            }
 
+                            GC.Collect();
+                            GC.WaitForPendingFinalizers();
+                            GC.Collect();
                         }
 
                     }
@@ -457,10 +448,11 @@ namespace AeroScenery.ImageProcessing
             {
                 if (rectangle.Width > 0 && rectangle.Height > 0)
                 {
-                    var croppedBitmap = bitmap.Clone(rectangle, bitmap.PixelFormat);
-                    croppedBitmap.Save(stitchedTilesDirectory + stitchFilename, ImageFormat.Png);
-                    croppedBitmap.Dispose();
-                    croppedBitmap = null;
+                    using (var croppedBitmap = new Bitmap(rectangle.Width, rectangle.Height, PixelFormat.Format32bppArgb))
+                    {
+                        CopyTilePixels(croppedBitmap, bitmap, 0, 0, rectangle);
+                        croppedBitmap.Save(stitchedTilesDirectory + stitchFilename, ImageFormat.Png);
+                    }
 
                     GC.Collect();
                 }
@@ -482,6 +474,82 @@ namespace AeroScenery.ImageProcessing
             }
 
 
+        }
+
+        /// <summary>
+        /// Copies pixels without GDI+ DrawImage. DrawImage on a ~1 GB stitch canvas (66 x 256 px tiles)
+        /// allocates large scratch buffers and, on 8 GB PCs, often places 256 px tiles at the wrong
+        /// offset while still writing a complete PNG.
+        /// </summary>
+        private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY)
+        {
+            CopyTilePixels(dest, src, destX, destY, new Rectangle(0, 0, src.Width, src.Height));
+        }
+
+        private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY, Rectangle srcRect)
+        {
+            int w = srcRect.Width;
+            int h = srcRect.Height;
+            if (destX < 0 || destY < 0 || w <= 0 || h <= 0)
+            {
+                return;
+            }
+            if (destX + w > dest.Width)
+            {
+                w = dest.Width - destX;
+            }
+            if (destY + h > dest.Height)
+            {
+                h = dest.Height - destY;
+            }
+            if (w <= 0 || h <= 0)
+            {
+                return;
+            }
+
+            srcRect = new Rectangle(srcRect.X, srcRect.Y, w, h);
+            var destRect = new Rectangle(destX, destY, w, h);
+
+            BitmapData destData = dest.LockBits(destRect, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            Bitmap converted = null;
+            BitmapData srcData = null;
+            try
+            {
+                Bitmap src32 = src;
+                if (src.PixelFormat != PixelFormat.Format32bppArgb)
+                {
+                    converted = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+                    using (var g = Graphics.FromImage(converted))
+                    {
+                        g.DrawImageUnscaled(src, -srcRect.X, -srcRect.Y);
+                    }
+                    src32 = converted;
+                    srcRect = new Rectangle(0, 0, w, h);
+                }
+
+                srcData = src32.LockBits(srcRect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                int rowBytes = w * 4;
+                byte[] row = new byte[rowBytes];
+                for (int y = 0; y < h; y++)
+                {
+                    IntPtr srcRow = IntPtr.Add(srcData.Scan0, y * srcData.Stride);
+                    IntPtr destRow = IntPtr.Add(destData.Scan0, y * destData.Stride);
+                    Marshal.Copy(srcRow, row, 0, rowBytes);
+                    Marshal.Copy(row, 0, destRow, rowBytes);
+                }
+            }
+            finally
+            {
+                if (srcData != null)
+                {
+                    (converted ?? src).UnlockBits(srcData);
+                }
+                dest.UnlockBits(destData);
+                if (converted != null)
+                {
+                    converted.Dispose();
+                }
+            }
         }
 
 
@@ -592,19 +660,6 @@ namespace AeroScenery.ImageProcessing
             {
                 xmlSerializer.Serialize(tw, stitchedImage);
             }
-        }
-
-        private ImageCodecInfo GetEncoder(ImageFormat format)
-        {
-            ImageCodecInfo[] codecs = ImageCodecInfo.GetImageDecoders();
-            foreach (ImageCodecInfo codec in codecs)
-            {
-                if (codec.FormatID == format.Guid)
-                {
-                    return codec;
-                }
-            }
-            return null;
         }
 
     }
