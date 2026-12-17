@@ -47,6 +47,9 @@ namespace AeroScenery
         private LantmaterietOrthophotoSource lantmaterietOrthophotoSource;
         private GeoportalOrthophotoSource geoportalOrthophotoSource;
         private ArcGISOrthophotoSource arcGISOrthophotoSource;
+        private EsriClarityOrthophotoSource esriClarityOrthophotoSource;
+        private AmapOrthophotoSource amapOrthophotoSource;
+        private TencentOrthophotoSource tencentOrthophotoSource;
         private HittaOrthophotoSource hittaOrthophotoSource;
         private HereWeGoOrthophotoSource hereWeGoOrthophotoSource;
         private GuleSiderOrthophotoSource guleSiderOrthophotoSource;
@@ -107,7 +110,7 @@ namespace AeroScenery
             dataRepository = new SqlLiteDataRepository();
 
             imageTiles = null;
-            version = "1.1.3 MOD l by @chrispriv";
+            version = ".1.1.3 DEVL m by @chrispriv";
             incrementalVersion = 13;
         }
 
@@ -169,6 +172,9 @@ namespace AeroScenery
             lantmaterietOrthophotoSource = new LantmaterietOrthophotoSource();
             geoportalOrthophotoSource = new GeoportalOrthophotoSource();
             arcGISOrthophotoSource = new ArcGISOrthophotoSource();
+            esriClarityOrthophotoSource = new EsriClarityOrthophotoSource();
+            amapOrthophotoSource = new AmapOrthophotoSource();
+            tencentOrthophotoSource = new TencentOrthophotoSource();
             hittaOrthophotoSource = new HittaOrthophotoSource();
             hereWeGoOrthophotoSource = new HereWeGoOrthophotoSource();
             guleSiderOrthophotoSource = new GuleSiderOrthophotoSource();
@@ -274,6 +280,15 @@ namespace AeroScenery
                     break;
                 case OrthophotoSource.ArcGIS:
                     tileDownloadDirectory += String.Format("\\{0}\\", OrthophotoSourceDirectoryName.ArcGIS);
+                    break;
+                case OrthophotoSource.EsriClarity:
+                    tileDownloadDirectory += String.Format("\\{0}\\", OrthophotoSourceDirectoryName.EsriClarity);
+                    break;
+                case OrthophotoSource.Amap:
+                    tileDownloadDirectory += String.Format("\\{0}\\", OrthophotoSourceDirectoryName.Amap);
+                    break;
+                case OrthophotoSource.Tencent:
+                    tileDownloadDirectory += String.Format("\\{0}\\", OrthophotoSourceDirectoryName.Tencent);
                     break;
                 case OrthophotoSource.US_USGS:
                     tileDownloadDirectory += String.Format("\\{0}\\", OrthophotoSourceDirectoryName.US_USGS);
@@ -519,6 +534,18 @@ namespace AeroScenery
                                 case OrthophotoSource.ArcGIS:
                                     imageTiles = arcGISOrthophotoSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);
                                     orthophotoSourceInstance = arcGISOrthophotoSource;
+                                    break;
+                                case OrthophotoSource.EsriClarity:
+                                    imageTiles = esriClarityOrthophotoSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);
+                                    orthophotoSourceInstance = esriClarityOrthophotoSource;
+                                    break;
+                                case OrthophotoSource.Amap:
+                                    imageTiles = amapOrthophotoSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);
+                                    orthophotoSourceInstance = amapOrthophotoSource;
+                                    break;
+                                case OrthophotoSource.Tencent:
+                                    imageTiles = tencentOrthophotoSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);
+                                    orthophotoSourceInstance = tencentOrthophotoSource;
                                     break;
                                 case OrthophotoSource.US_USGS:
                                     imageTiles = usgsOrthophotoSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);

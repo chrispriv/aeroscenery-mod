@@ -3,6 +3,7 @@ using AeroScenery.OrthophotoSources;
 using AeroScenery.OrthoPhotoSources;
 using log4net;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -26,6 +27,11 @@ namespace AeroScenery.Download
         private readonly ILog log = LogManager.GetLogger("AeroScenery");
 
         private CancellationTokenSource cancellationTokenSource;
+
+        // Shared across the download workers. An empty array means the server confirmed there is no image.
+        private readonly ConcurrentDictionary<string, byte[]> gcjSourceCache = new ConcurrentDictionary<string, byte[]>();
+        private readonly ConcurrentDictionary<string, object> gcjSourceLocks = new ConcurrentDictionary<string, object>();
+        private int gcjTilesWithoutImagery;
 
         public DownloadManager()
         {
@@ -53,6 +59,22 @@ namespace AeroScenery.Download
                 this.downloadThreads = MaxSimultaneousDownloads;
             }
 
+            // Clarity answers in about 2.5 seconds per tile. Overlap that wait on every worker
+            // the progress UI can show. Eight connections leave most of the wait in a queue.
+            if (orthophotoSource == OrthophotoSource.EsriClarity && this.downloadThreads < MaxSimultaneousDownloads)
+            {
+                this.downloadThreads = MaxSimultaneousDownloads;
+            }
+
+            // .NET Framework otherwise keeps two connections per host. ArcGIS (Clarity) answers in
+            // about two seconds per tile, so that cap turns a parallel download into a queue.
+            ServicePointManager.Expect100Continue = false;
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            if (ServicePointManager.DefaultConnectionLimit < this.downloadThreads)
+            {
+                ServicePointManager.DefaultConnectionLimit = this.downloadThreads;
+            }
+
             // GetAsync(...).Result holds a thread-pool thread for the whole request. The default
             // pool does not grow fast enough, so raising Simultaneous Downloads above the core
             // count used to starve workers instead of speeding the run up. Size the pool for the
@@ -73,6 +95,14 @@ namespace AeroScenery.Download
 
             if (imageTiles.Count > 0)
             {
+                bool gcj02Source = Gcj02TileRenderer.UsesGcj02(orthophotoSource);
+                if (gcj02Source)
+                {
+                    gcjSourceCache.Clear();
+                    gcjSourceLocks.Clear();
+                    gcjTilesWithoutImagery = 0;
+                }
+
                 // Writes in addition a PowerShell Script containing a cataolg of all tiles do be downloaded, that allows to download missing tiles manually by running the script
                 log.InfoFormat("Writing catalog of tiles as PowerShell Script for manual download of {0} image tiles from {1}", imageTiles.Count, orthophotoSource.ToString());
                 using (StreamWriter text = new StreamWriter($@"{downloadDirectory}/_imagetiles_download_catalog.ps1"))
@@ -84,14 +114,22 @@ namespace AeroScenery.Download
                     
                     text.WriteLine();
 
-                    for (int i = 0; i < imageTiles.Count; i++)
+                    if (gcj02Source)
                     {
-                        text.WriteLine($@"Write-Host 'Download missing tiles {i + 1} / {imageTiles.Count}: { imageTiles[i].FileName}.{ imageTiles[i].ImageExtension}'");
-                        //text.WriteLine($@"if (-not(Test-path '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}' -PathType leaf))");
-                        text.WriteLine($@"if ((-not(Test-path '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}' -PathType leaf)) -or ([int]$(Get-Item '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}').length -eq 0))");
-                        text.WriteLine("{");
-                        text.WriteLine($@"$client.DownloadFile('{imageTiles[i].URL}','{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}')");
-                        text.WriteLine("}");
+                        text.WriteLine("# Amap and Tencent imagery is GCJ-02. AeroScenery resamples each tile onto the WGS84 bounds in the .aero file.");
+                        text.WriteLine("# A direct download of the tile URL would put the shifted picture back, so those commands are omitted.");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < imageTiles.Count; i++)
+                        {
+                            text.WriteLine($@"Write-Host 'Download missing tiles {i + 1} / {imageTiles.Count}: { imageTiles[i].FileName}.{ imageTiles[i].ImageExtension}'");
+                            //text.WriteLine($@"if (-not(Test-path '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}' -PathType leaf))");
+                            text.WriteLine($@"if ((-not(Test-path '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}' -PathType leaf)) -or ([int]$(Get-Item '{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}').length -eq 0))");
+                            text.WriteLine("{");
+                            text.WriteLine($@"$client.DownloadFile('{imageTiles[i].URL}','{imageTiles[i].FileName}.{imageTiles[i].ImageExtension}')");
+                            text.WriteLine("}");
+                        }
                     }
 
                     text.WriteLine($@"Write-Host ''");
@@ -100,7 +138,11 @@ namespace AeroScenery.Download
                 }
 
 
-                log.InfoFormat("Beginning download of {0} image tiles from {1}", imageTiles.Count, orthophotoSource.ToString());
+                log.InfoFormat("Beginning download of {0} image tiles from {1} using {2} simultaneous connections", imageTiles.Count, orthophotoSource.ToString(), this.downloadThreads);
+                if (gcj02Source)
+                {
+                    log.Info("Amap and Tencent imagery is GCJ-02. Each tile is resampled onto the WGS84 bounds stored in its .aero file.");
+                }
 
                 // Stop clears the caller's list. Workers use this copy so indexes stay valid.
                 imageTiles = new List<ImageTile>(imageTiles);
@@ -140,7 +182,8 @@ namespace AeroScenery.Download
 
                             using (var handler = new HttpClientHandler()
                             {
-                                CookieContainer = cookieContainer
+                                CookieContainer = cookieContainer,
+                                MaxConnectionsPerServer = this.downloadThreads
                             })
                             {
                                 using (HttpClient httpClient = new HttpClient(handler))
@@ -235,6 +278,17 @@ namespace AeroScenery.Download
 
                 await Task.WhenAll(tasks);
 
+                if (gcj02Source)
+                {
+                    if (gcjTilesWithoutImagery > 0)
+                    {
+                        log.InfoFormat("{0} tiles had no imagery after the GCJ-02 alignment and were left empty.", gcjTilesWithoutImagery);
+                    }
+
+                    gcjSourceCache.Clear();
+                    gcjSourceLocks.Clear();
+                }
+
                 log.InfoFormat("Finished download of {0} image tiles from {1}", imageTiles.Count, orthophotoSource.ToString());
 
             }
@@ -245,6 +299,11 @@ namespace AeroScenery.Download
         {
             string fullFilePath = path + imageTile.FileName + "." + imageTile.ImageExtension;
 
+            if (Gcj02TileRenderer.UsesGcj02(orthophotoSource))
+            {
+                await DownloadGcj02AlignedTile(httpClient, imageTile, fullFilePath, orthophotoSource);
+                return;
+            }
 
             cookieContainer = new CookieContainer();
             cookieContainer.Add(new Uri(imageTile.URL), new Cookie("APISID", Guid.NewGuid().ToString()));
@@ -257,7 +316,14 @@ namespace AeroScenery.Download
             httpClient.DefaultRequestHeaders.Referrer = new Uri("http://google.com/");
             httpClient.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.5");
             httpClient.DefaultRequestHeaders.Add("Accept-Encoding", "gzip, deflate");
-            httpClient.DefaultRequestHeaders.Add("Accept", "application/json, text/javascript, */*; q=0.01");
+            if (orthophotoSource == OrthophotoSource.EsriClarity)
+            {
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5");
+            }
+            else
+            {
+                httpClient.DefaultRequestHeaders.Add("Accept", "application/json, text/javascript, */*; q=0.01");
+            }
 
             if (orthophotoSourceInstance.AdditionalHttpHeaders != null)
             {
@@ -439,37 +505,42 @@ namespace AeroScenery.Download
                 }
 
 
+                if (saveFile && !(responseResult.Result.IsSuccessStatusCode || responseResult.Result.StatusCode == HttpStatusCode.NotModified))
+                {
+                    saveFile = false;
+                    log.DebugFormat("Tile {0} not saved. Status is {1}", imageTile.FileName, responseResult.Result.StatusCode);
+                }
+
                 if (saveFile)
                 {
+                    byte[] payload;
                     using (var memStream = responseResult.Result.Content.ReadAsStreamAsync().Result)
                     {
-                        if (gzipped)
+                        using (var buffer = new MemoryStream())
                         {
-                            using (var fileStream = File.Create(fullFilePath))
+                            if (gzipped)
                             {
                                 using (GZipStream compressionStream = new GZipStream(memStream, CompressionMode.Decompress))
                                 {
-                                    compressionStream.CopyTo(fileStream);
+                                    compressionStream.CopyTo(buffer);
                                 }
                             }
-
-                        }
-                        else
-                        {
-                            using (var fileStream = File.Create(fullFilePath))
+                            else
                             {
-                                var fileSize = memStream.Length;
-
-                                if (fileSize == 1033)
-                                {
-                                    //var afd = "asdf";
-                                }
-
-                                memStream.CopyTo(fileStream);
+                                memStream.CopyTo(buffer);
                             }
+
+                            payload = buffer.ToArray();
                         }
+                    }
 
-
+                    if (!LooksLikeImage(payload))
+                    {
+                        log.InfoFormat("Skipped {0}: server did not return an image ({1} bytes).", imageTile.FileName, payload.Length);
+                    }
+                    else
+                    {
+                        File.WriteAllBytes(fullFilePath, payload);
                     }
                 }
 
@@ -483,6 +554,97 @@ namespace AeroScenery.Download
             {
 
             }
+        }
+
+        private async Task DownloadGcj02AlignedTile(HttpClient httpClient, ImageTile imageTile, string fullFilePath, OrthophotoSource orthophotoSource)
+        {
+            await Task.Yield();
+
+            try
+            {
+                bool saved = Gcj02TileRenderer.TryRender(
+                    imageTile.TileX,
+                    imageTile.TileY,
+                    imageTile.ZoomLevel,
+                    (sourceX, sourceY) => FetchGcjSourceTile(httpClient, orthophotoSource, sourceX, sourceY, imageTile.ZoomLevel),
+                    fullFilePath);
+
+                if (!saved)
+                {
+                    Interlocked.Increment(ref gcjTilesWithoutImagery);
+                }
+            }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref gcjTilesWithoutImagery);
+                log.Error("There was an error aligning " + imageTile.FileName, ex);
+            }
+        }
+
+        private byte[] FetchGcjSourceTile(HttpClient httpClient, OrthophotoSource orthophotoSource, int tileX, int tileY, int zoom)
+        {
+            string key = orthophotoSource.ToString() + ":" + zoom.ToString() + ":" + tileX.ToString() + ":" + tileY.ToString();
+            byte[] cached;
+            if (gcjSourceCache.TryGetValue(key, out cached))
+            {
+                return cached.Length == 0 ? null : cached;
+            }
+
+            object gate = gcjSourceLocks.GetOrAdd(key, unused => new object());
+            lock (gate)
+            {
+                if (gcjSourceCache.TryGetValue(key, out cached))
+                {
+                    return cached.Length == 0 ? null : cached;
+                }
+
+                string url = Gcj02TileRenderer.SourceTileUrl(orthophotoSource, tileX, tileY, zoom);
+                try
+                {
+                    using (var request = new HttpRequestMessage(HttpMethod.Get, url))
+                    {
+                        request.Headers.TryAddWithoutValidation("User-Agent", AeroSceneryManager.Instance.Settings.UserAgent);
+                        request.Headers.TryAddWithoutValidation("Accept", "image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5");
+                        request.Headers.Referrer = new Uri(orthophotoSource == OrthophotoSource.Tencent
+                            ? "https://map.qq.com/"
+                            : "https://www.amap.com/");
+
+                        var response = httpClient.SendAsync(request).Result;
+                        int status = (int)response.StatusCode;
+                        if (status == 429 || status >= 500)
+                        {
+                            return null;
+                        }
+
+                        byte[] body = response.IsSuccessStatusCode
+                            ? response.Content.ReadAsByteArrayAsync().Result
+                            : new byte[0];
+                        if (!LooksLikeImage(body))
+                        {
+                            body = new byte[0];
+                        }
+
+                        gcjSourceCache[key] = body;
+                        return body.Length == 0 ? null : body;
+                    }
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
+        }
+
+        private static bool LooksLikeImage(byte[] payload)
+        {
+            if (payload == null || payload.Length < 8)
+            {
+                return false;
+            }
+
+            bool jpeg = payload[0] == 0xFF && payload[1] == 0xD8;
+            bool png = payload[0] == 0x89 && payload[1] == 0x50 && payload[2] == 0x4E && payload[3] == 0x47;
+            return jpeg || png;
         }
 
         private void SaveImageTileAeroFile(XmlSerializer xmlSerializer, ImageTile imageTile, string path)

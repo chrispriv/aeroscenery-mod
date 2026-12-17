@@ -312,11 +312,13 @@ namespace AeroScenery
             this.orthophotoSourceImages.Images.Add(AeroSceneryImages.se_flag); //6
             this.orthophotoSourceImages.Images.Add(AeroSceneryImages.us_flag); //7
             this.orthophotoSourceImages.Images.Add(AeroSceneryImages.world_map); //8
+            this.orthophotoSourceImages.Images.Add(AeroSceneryImages.cn_flag); //9
 
             orthophotoSourceItems = new List<ImageComboItem>() {
                 new ImageComboItem() { Text = "Bing", Value = OrthophotoSource.Bing, ImageIndex = 0 },
                 new ImageComboItem() { Text = "Google", Value = OrthophotoSource.Google, ImageIndex = 0  },
                 new ImageComboItem() { Text = "ArcGIS", Value = OrthophotoSource.ArcGIS, ImageIndex = 0  },
+                new ImageComboItem() { Text = "ArcGIS (Clarity)", Value = OrthophotoSource.EsriClarity, ImageIndex = 0  },
                 new ImageComboItem() { Text = "Here WeGo", Value = OrthophotoSource.HereWeGo, ImageIndex = 0  },
                 new ImageComboItem() { Text = "Mapbox", Value = OrthophotoSource.Mapbox, ImageIndex = 0  },
 
@@ -330,6 +332,8 @@ namespace AeroScenery
                 new ImageComboItem() { Text = "Linz (New Zealand)", Value = OrthophotoSource.NZ_Linz, ImageIndex = 5  },
                 new ImageComboItem() { Text = "Norge i Bilder (Norway)", Value = OrthophotoSource.NO_NorgeBilder, ImageIndex = 4  },
                 new ImageComboItem() { Text = "USGS (US)", Value = OrthophotoSource.US_USGS, ImageIndex = 7  },
+                new ImageComboItem() { Text = "Amap Satellite (China)", Value = OrthophotoSource.Amap, ImageIndex = 9  },
+                new ImageComboItem() { Text = "Tencent Satellite (China)", Value = OrthophotoSource.Tencent, ImageIndex = 9  },
 
                 //Currently no use of the additional maps 
                 //new ImageComboItem() { Text = "Google Maps (just for masking)", Value = OrthophotoSource.GoogleMaps, ImageIndex = 8  },
@@ -732,6 +736,33 @@ namespace AeroScenery
                     if (String.IsNullOrEmpty(AeroSceneryManager.Instance.Settings.LinzApiKey))
                     {
                         var messageBox = new CustomMessageBox("A Linz API key must be set before using the Linz image source.\nThis can be set in Settings > Image Source Accounts",
+                            "AeroScenery",
+                            MessageBoxIcon.Information);
+
+                        messageBox.ShowDialog();
+                        return false;
+                    }
+
+                    break;
+                case OrthophotoSource.Amap:
+                case OrthophotoSource.Tencent:
+
+                    if (AeroSceneryManager.Instance.Settings.ZoomLevel.HasValue && AeroSceneryManager.Instance.Settings.ZoomLevel > 18)
+                    {
+                        var messageBox = new CustomMessageBox("Amap and Tencent satellite tiles are only served up to zoom level 18.",
+                            "AeroScenery",
+                            MessageBoxIcon.Information);
+
+                        messageBox.ShowDialog();
+                        return false;
+                    }
+
+                    break;
+                case OrthophotoSource.EsriClarity:
+
+                    if (AeroSceneryManager.Instance.Settings.ZoomLevel.HasValue && AeroSceneryManager.Instance.Settings.ZoomLevel > 19)
+                    {
+                        var messageBox = new CustomMessageBox("ArcGIS (Clarity) tiles are only served up to zoom level 19.",
                             "AeroScenery",
                             MessageBoxIcon.Information);
 

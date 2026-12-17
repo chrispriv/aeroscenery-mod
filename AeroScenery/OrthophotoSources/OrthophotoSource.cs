@@ -22,6 +22,9 @@ namespace AeroScenery.OrthoPhotoSources
         GoogleRoads,
         OSMMaps,
         CartoDBLight,
+        EsriClarity,
+        Amap,
+        Tencent,
     }
 
     public abstract class OrthophotoSourceDirectoryName
@@ -45,6 +48,9 @@ namespace AeroScenery.OrthoPhotoSources
         public static readonly string GoogleRoads = "r-mask";
         public static readonly string OSMMaps = "o-mask";
         public static readonly string CartoDBLight = "c-mask";
+        public static readonly string EsriClarity = "esric";
+        public static readonly string Amap = "amap";
+        public static readonly string Tencent = "tenc";
 
         public static string GetDirectoryName(OrthophotoSource source)
         {
@@ -87,6 +93,12 @@ namespace AeroScenery.OrthoPhotoSources
                     return OSMMaps;
                 case OrthophotoSource.CartoDBLight:
                     return CartoDBLight;
+                case OrthophotoSource.EsriClarity:
+                    return EsriClarity;
+                case OrthophotoSource.Amap:
+                    return Amap;
+                case OrthophotoSource.Tencent:
+                    return Tencent;
                 default:
                     return Bing;
             }

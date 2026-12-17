@@ -73,6 +73,16 @@ namespace AeroScenery.Resources {
         /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap cn_flag {
+            get {
+                object obj = ResourceManager.GetObject("cn_flag", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap es_flag {
             get {
                 object obj = ResourceManager.GetObject("es_flag", resourceCulture);

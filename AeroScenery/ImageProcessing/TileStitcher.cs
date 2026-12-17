@@ -90,6 +90,7 @@ namespace AeroScenery.ImageProcessing
                     log.InfoFormat("Stitch canvas {0}x{1} px ({2:0} MB). Low-RAM PCs can misplace tiles if GDI+ DrawImage is used on this size.",
                         imageSizeX, imageSizeY, stitchMegabytes);
 
+
                     // Calculate how many images we need
                     var requiredStitchedImagesX = (int)Math.Ceiling((float)numberOfTilesX / (float)maxTilesPerStitchedImageX);
                     var requiredStitchedImagesY = (int)Math.Ceiling((float)numberOfTilesY / (float)maxTilesPerStitchedImageY);
@@ -483,10 +484,15 @@ namespace AeroScenery.ImageProcessing
         /// </summary>
         private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY)
         {
-            CopyTilePixels(dest, src, destX, destY, new Rectangle(0, 0, src.Width, src.Height));
+            CopyTilePixels(dest, src, destX, destY, false);
         }
 
-        private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY, Rectangle srcRect)
+        private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY, bool matchEdgeTone)
+        {
+            CopyTilePixels(dest, src, destX, destY, new Rectangle(0, 0, src.Width, src.Height), matchEdgeTone);
+        }
+
+        private static void CopyTilePixels(Bitmap dest, Bitmap src, int destX, int destY, Rectangle srcRect, bool matchEdgeTone = false)
         {
             int w = srcRect.Width;
             int h = srcRect.Height;
@@ -510,9 +516,9 @@ namespace AeroScenery.ImageProcessing
             srcRect = new Rectangle(srcRect.X, srcRect.Y, w, h);
             var destRect = new Rectangle(destX, destY, w, h);
 
-            BitmapData destData = dest.LockBits(destRect, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
             Bitmap converted = null;
             BitmapData srcData = null;
+            BitmapData destData = null;
             try
             {
                 Bitmap src32 = src;
@@ -527,6 +533,11 @@ namespace AeroScenery.ImageProcessing
                     srcRect = new Rectangle(0, 0, w, h);
                 }
 
+                ToneAdjust tone = matchEdgeTone
+                    ? MeasureEdgeTone(dest, src32, destX, destY, w, h)
+                    : ToneAdjust.Identity;
+
+                destData = dest.LockBits(destRect, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
                 srcData = src32.LockBits(srcRect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
                 int rowBytes = w * 4;
                 byte[] row = new byte[rowBytes];
@@ -535,6 +546,15 @@ namespace AeroScenery.ImageProcessing
                     IntPtr srcRow = IntPtr.Add(srcData.Scan0, y * srcData.Stride);
                     IntPtr destRow = IntPtr.Add(destData.Scan0, y * destData.Stride);
                     Marshal.Copy(srcRow, row, 0, rowBytes);
+                    if (tone.Active)
+                    {
+                        for (int x = 0; x < rowBytes; x += 4)
+                        {
+                            row[x] = ApplyTone(row[x], tone.GainB, tone.BiasB);
+                            row[x + 1] = ApplyTone(row[x + 1], tone.GainG, tone.BiasG);
+                            row[x + 2] = ApplyTone(row[x + 2], tone.GainR, tone.BiasR);
+                        }
+                    }
                     Marshal.Copy(row, 0, destRow, rowBytes);
                 }
             }
@@ -544,11 +564,205 @@ namespace AeroScenery.ImageProcessing
                 {
                     (converted ?? src).UnlockBits(srcData);
                 }
-                dest.UnlockBits(destData);
+                if (destData != null)
+                {
+                    dest.UnlockBits(destData);
+                }
                 if (converted != null)
                 {
                     converted.Dispose();
                 }
+            }
+        }
+
+        private struct ToneAdjust
+        {
+            public bool Active;
+            public float GainB;
+            public float GainG;
+            public float GainR;
+            public float BiasB;
+            public float BiasG;
+            public float BiasR;
+
+            public static ToneAdjust Identity
+            {
+                get
+                {
+                    return new ToneAdjust
+                    {
+                        Active = false,
+                        GainB = 1f,
+                        GainG = 1f,
+                        GainR = 1f
+                    };
+                }
+            }
+        }
+
+        /// <summary>
+        /// Fit one gain and bias per channel so this tile's shared edge matches the neighbor
+        /// already written on the left and above. Missing neighbors (transparent canvas) are ignored.
+        /// </summary>
+        private static ToneAdjust MeasureEdgeTone(Bitmap dest, Bitmap src, int destX, int destY, int w, int h)
+        {
+            const int strip = 4;
+            int depth = Math.Min(strip, Math.Min(w, h));
+            if (depth <= 0)
+            {
+                return ToneAdjust.Identity;
+            }
+
+            long srcB = 0, srcG = 0, srcR = 0, srcB2 = 0, srcG2 = 0, srcR2 = 0;
+            long dstB = 0, dstG = 0, dstR = 0, dstB2 = 0, dstG2 = 0, dstR2 = 0;
+            int count = 0;
+
+            if (destX > 0)
+            {
+                var srcEdge = new Rectangle(0, 0, depth, h);
+                var dstEdge = new Rectangle(destX - depth, destY, depth, h);
+                AccumulateSharedEdge(src, srcEdge, dest, dstEdge, true, ref srcB, ref srcG, ref srcR, ref srcB2, ref srcG2, ref srcR2, ref dstB, ref dstG, ref dstR, ref dstB2, ref dstG2, ref dstR2, ref count);
+            }
+            if (destY > 0)
+            {
+                var srcEdge = new Rectangle(0, 0, w, depth);
+                var dstEdge = new Rectangle(destX, destY - depth, w, depth);
+                AccumulateSharedEdge(src, srcEdge, dest, dstEdge, true, ref srcB, ref srcG, ref srcR, ref srcB2, ref srcG2, ref srcR2, ref dstB, ref dstG, ref dstR, ref dstB2, ref dstG2, ref dstR2, ref count);
+            }
+
+            if (count < 64)
+            {
+                return ToneAdjust.Identity;
+            }
+
+            float n = count;
+            return new ToneAdjust
+            {
+                Active = true,
+                GainB = EdgeGain(srcB, srcB2, dstB, dstB2, n),
+                GainG = EdgeGain(srcG, srcG2, dstG, dstG2, n),
+                GainR = EdgeGain(srcR, srcR2, dstR, dstR2, n),
+                BiasB = EdgeBias(srcB, srcB2, dstB, dstB2, n),
+                BiasG = EdgeBias(srcG, srcG2, dstG, dstG2, n),
+                BiasR = EdgeBias(srcR, srcR2, dstR, dstR2, n)
+            };
+        }
+
+        private static float EdgeGain(long srcSum, long srcSum2, long dstSum, long dstSum2, float n)
+        {
+            float srcMean = srcSum / n;
+            float dstMean = dstSum / n;
+            float srcVar = srcSum2 / n - srcMean * srcMean;
+            float dstVar = dstSum2 / n - dstMean * dstMean;
+            if (srcVar < 25f || dstVar < 1f)
+            {
+                return 1f;
+            }
+            float gain = (float)Math.Sqrt(dstVar / srcVar);
+            if (gain < 0.75f)
+            {
+                return 0.75f;
+            }
+            if (gain > 1.35f)
+            {
+                return 1.35f;
+            }
+            return gain;
+        }
+
+        private static float EdgeBias(long srcSum, long srcSum2, long dstSum, long dstSum2, float n)
+        {
+            float gain = EdgeGain(srcSum, srcSum2, dstSum, dstSum2, n);
+            return dstSum / n - gain * (srcSum / n);
+        }
+
+        private static byte ApplyTone(byte value, float gain, float bias)
+        {
+            int v = (int)(gain * value + bias + 0.5f);
+            if (v < 0)
+            {
+                return 0;
+            }
+            if (v > 255)
+            {
+                return 255;
+            }
+            return (byte)v;
+        }
+
+        /// <summary>
+        /// Adds pixels where the destination edge was already painted (alpha &gt;= 128).
+        /// Source and destination rectangles must be the same size.
+        /// </summary>
+        private static void AccumulateSharedEdge(
+            Bitmap src, Rectangle srcRect, Bitmap dest, Rectangle destRect, bool destMustBeOpaque,
+            ref long srcB, ref long srcG, ref long srcR, ref long srcB2, ref long srcG2, ref long srcR2,
+            ref long dstB, ref long dstG, ref long dstR, ref long dstB2, ref long dstG2, ref long dstR2,
+            ref int count)
+        {
+            if (srcRect.Width != destRect.Width || srcRect.Height != destRect.Height || srcRect.Width <= 0 || srcRect.Height <= 0)
+            {
+                return;
+            }
+            if (destRect.X < 0 || destRect.Y < 0 || destRect.Right > dest.Width || destRect.Bottom > dest.Height)
+            {
+                return;
+            }
+
+            BitmapData srcData = src.LockBits(srcRect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            BitmapData dstData = dest.LockBits(destRect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
+            {
+                if (srcData.Stride < 0 || dstData.Stride < 0)
+                {
+                    return;
+                }
+
+                int srcBytes = srcData.Stride * srcRect.Height;
+                int dstBytes = dstData.Stride * destRect.Height;
+                byte[] srcBuf = new byte[srcBytes];
+                byte[] dstBuf = new byte[dstBytes];
+                Marshal.Copy(srcData.Scan0, srcBuf, 0, srcBytes);
+                Marshal.Copy(dstData.Scan0, dstBuf, 0, dstBytes);
+
+                for (int y = 0; y < srcRect.Height; y++)
+                {
+                    int srcRow = y * srcData.Stride;
+                    int dstRow = y * dstData.Stride;
+                    for (int x = 0; x < srcRect.Width; x++)
+                    {
+                        int si = srcRow + x * 4;
+                        int di = dstRow + x * 4;
+                        if (destMustBeOpaque && dstBuf[di + 3] < 128)
+                        {
+                            continue;
+                        }
+                        byte sb = srcBuf[si];
+                        byte sg = srcBuf[si + 1];
+                        byte sr = srcBuf[si + 2];
+                        byte db = dstBuf[di];
+                        byte dg = dstBuf[di + 1];
+                        byte dr = dstBuf[di + 2];
+                        srcB += sb;
+                        srcG += sg;
+                        srcR += sr;
+                        srcB2 += (long)sb * sb;
+                        srcG2 += (long)sg * sg;
+                        srcR2 += (long)sr * sr;
+                        dstB += db;
+                        dstG += dg;
+                        dstR += dr;
+                        dstB2 += (long)db * db;
+                        dstG2 += (long)dg * dg;
+                        dstR2 += (long)dr * dr;
+                        count++;
+                    }
+                }
+            }
+            finally
+            {
+                src.UnlockBits(srcData);
+                dest.UnlockBits(dstData);
             }
         }
 

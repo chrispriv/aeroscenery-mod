@@ -297,6 +297,10 @@
     <Compile Include="ImageProcessing\TileStitcherProgress.cs" />
     <Compile Include="OrthophotoSources\Global\MapboxOrthophotoSource.cs" />
     <Compile Include="OrthophotoSources\Global\ArcGISOrthophotoSource.cs" />
+    <Compile Include="OrthophotoSources\Global\EsriClarityOrthophotoSource.cs" />
+    <Compile Include="OrthophotoSources\China\AmapOrthophotoSource.cs" />
+    <Compile Include="OrthophotoSources\China\TencentOrthophotoSource.cs" />
+    <Compile Include="OrthophotoSources\China\Gcj02TileRenderer.cs" />
     <Compile Include="OrthophotoSources\Global\BingOrthophotoTileHelper.cs" />
     <Compile Include="OrthophotoSources\GenericOrthophotoSource.cs" />
     <Compile Include="OrthophotoSources\GenericOrthophotoTileHelper.cs" />
@@ -489,6 +493,7 @@
     <None Include="Resources\airplane_icon.png" />
     <Content Include="Resources\arrow_down_active.png" />
     <None Include="Resources\ch.png" />
+    <None Include="Resources\cn.png" />
     <None Include="Resources\es.png" />
     <None Include="Resources\external_dll\AeroflyBridge_offsets.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

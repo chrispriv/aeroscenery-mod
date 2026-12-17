@@ -15,6 +15,7 @@ namespace AeroScenery.OrthophotoSources
         protected string imageExtension;
         protected string source;
         protected TiledWebMapType tiledWebMapType;
+        protected string[] urlSubdomains;
         public Dictionary<string, string> AdditionalHttpHeaders { get; set; }
         protected Dictionary<string, string> AdditionalUrlParams { get; set; }
         protected string wmsVersion;
@@ -73,7 +74,7 @@ namespace AeroScenery.OrthophotoSources
                     tile.LocalTileY = currentRow;
                     tile.Source = source;
                     tile.ZoomLevel = zoomLevel;
-                    tile.URL = Smart.Format(this.urlTemplate, urlParamsLookup);
+                    tile.URL = this.FormatTileUrl(urlParamsLookup, currentTileX, currentTileY, zoomLevel);
 
                     imageTiles.Add(tile);
 
@@ -187,7 +188,18 @@ namespace AeroScenery.OrthophotoSources
                 }
             }
 
+            if (this.urlSubdomains != null && this.urlSubdomains.Length > 0)
+            {
+                int index = Math.Abs(currentTileX + currentTileY + zoomLevel) % this.urlSubdomains.Length;
+                urlParamsLookup["s"] = this.urlSubdomains[index];
+            }
+
             return urlParamsLookup;
+        }
+
+        protected virtual string FormatTileUrl(Dictionary<string, object> urlParamsLookup, int tileX, int tileY, int zoomLevel)
+        {
+            return Smart.Format(this.urlTemplate, urlParamsLookup);
         }
 
     }
