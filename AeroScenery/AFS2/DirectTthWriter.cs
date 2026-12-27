@@ -8,13 +8,12 @@ using System.Runtime.InteropServices;
 namespace AeroScenery.AFS2
 {
     /// <summary>
-    /// Test writer for Aerofly elevation tiles. Reads the same height grid that was
-    /// saved as the GeoTIFF and writes maph_LL_xxxx_yyyy.tth without GeoConvert.
-    /// The normal mesh_conv.bat path is left unchanged.
+    /// Writes Aerofly elevation tiles from the saved GeoTIFF.
+    /// Output goes to geoconvert-tth, the same folder GeoConvert uses.
     /// </summary>
     public static class DirectTthWriter
     {
-        public const string OutputFolderName = "geoconvert-tth(new)";
+        public const string OutputFolderName = "geoconvert-tth";
 
         private const uint FileMagic = 0x0009FBF1;
         private const uint FileVersion = 0x100;
@@ -33,36 +32,34 @@ namespace AeroScenery.AFS2
         private const int CompressSuccess = 3;
 
         /// <summary>
-        /// Levels match mesh_conv.tmc, so the test files can be compared by name
-        /// with the GeoConvert output.
+        /// Grid sizes 7 to 10 write level 10, and level 11 as well when the source
+        /// is 20 m or finer. Grid size 11 writes level 11 even from a 30 m source,
+        /// so a level-11 FS4 area can still be overridden.
         /// </summary>
         public static List<int> LevelsFor(int gridSquareLevel, int meshResolutionMeters)
         {
             var levels = new List<int>();
-            if (gridSquareLevel <= 8)
-            {
-                levels.Add(8);
-            }
-            if (gridSquareLevel <= 9)
-            {
-                levels.Add(9);
-            }
-            if (gridSquareLevel <= 10 && meshResolutionMeters <= 50)
+            if (gridSquareLevel >= 7 && gridSquareLevel <= 10)
             {
                 levels.Add(10);
+                if (meshResolutionMeters <= 20)
+                {
+                    levels.Add(11);
+                }
             }
-            if (gridSquareLevel <= 11 && meshResolutionMeters <= 20)
+            else if (gridSquareLevel == 11)
             {
                 levels.Add(11);
-            }
-            else if (gridSquareLevel >= 12)
-            {
-                levels.Add(10);
             }
             return levels;
         }
 
-        public static int WriteFromTerrain(TerrainData terrain, string elevationDirectory, int gridSquareLevel, int meshResolutionMeters,
+        public static bool SupportsGridSquareLevel(int gridSquareLevel)
+        {
+            return gridSquareLevel >= 7 && gridSquareLevel <= 11;
+        }
+
+        public static List<string> WriteFromTerrain(TerrainData terrain, string elevationDirectory, int gridSquareLevel, int meshResolutionMeters,
             double west, double south, double east, double north)
         {
             if (terrain == null || terrain.ElevationGrid == null)
@@ -73,7 +70,7 @@ namespace AeroScenery.AFS2
             string outputDirectory = Path.Combine(elevationDirectory, OutputFolderName);
             Directory.CreateDirectory(outputDirectory);
 
-            int written = 0;
+            var written = new List<string>();
             foreach (int level in LevelsFor(gridSquareLevel, meshResolutionMeters))
             {
                 int x0, x1, y0, y1;
@@ -85,7 +82,7 @@ namespace AeroScenery.AFS2
                         ushort[] samples = BuildSamples(terrain, level, gridX, gridY);
                         string path = Path.Combine(outputDirectory, TileFileName(level, gridX, gridY));
                         WriteFile(path, level, samples);
-                        written++;
+                        written.Add(path);
                     }
                 }
             }

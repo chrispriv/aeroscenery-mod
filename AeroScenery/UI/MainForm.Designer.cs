@@ -111,6 +111,7 @@ namespace AeroScenery
             this.waterMaskingCheckBox = new System.Windows.Forms.CheckBox();
             this.chooseActionsToRunHelpImage = new System.Windows.Forms.Label();
             this.downloadElevationDataCheckBox = new System.Windows.Forms.CheckBox();
+            this.runBuiltInElevationConverterCheckBox = new System.Windows.Forms.CheckBox();
             this.fixMissingTilesCheckBox = new System.Windows.Forms.CheckBox();
             this.downloadOsmDataCheckBox = new System.Windows.Forms.CheckBox();
             this.actionSetComboBox = new System.Windows.Forms.ComboBox();
@@ -440,10 +441,10 @@ namespace AeroScenery
             this.mainTabControl.Controls.Add(this.progressTabPage);
             this.mainTabControl.Controls.Add(this.tabPage5);
             this.mainTabControl.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.mainTabControl.Location = new System.Drawing.Point(439, 45);
+            this.mainTabControl.Location = new System.Drawing.Point(508, 45);
             this.mainTabControl.Name = "mainTabControl";
             this.mainTabControl.SelectedIndex = 0;
-            this.mainTabControl.Size = new System.Drawing.Size(1133, 778);
+            this.mainTabControl.Size = new System.Drawing.Size(1064, 778);
             this.mainTabControl.TabIndex = 6;
             this.mainTabControl.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.MainTabControl_Selecting);
             // 
@@ -891,7 +892,7 @@ namespace AeroScenery
             this.sideTabControl.Location = new System.Drawing.Point(12, 45);
             this.sideTabControl.Name = "sideTabControl";
             this.sideTabControl.SelectedIndex = 0;
-            this.sideTabControl.Size = new System.Drawing.Size(421, 685);
+            this.sideTabControl.Size = new System.Drawing.Size(488, 685);
             this.sideTabControl.TabIndex = 7;
             this.sideTabControl.SelectedIndexChanged += new System.EventHandler(this.sideTabControl_SelectedIndexChanged);
             this.sideTabControl.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.sideTabControl_Selecting);
@@ -912,7 +913,7 @@ namespace AeroScenery
             this.imagesTabPage.Location = new System.Drawing.Point(4, 26);
             this.imagesTabPage.Name = "imagesTabPage";
             this.imagesTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.imagesTabPage.Size = new System.Drawing.Size(413, 655);
+            this.imagesTabPage.Size = new System.Drawing.Size(480, 655);
             this.imagesTabPage.TabIndex = 0;
             this.imagesTabPage.Text = "Images";
             this.imagesTabPage.UseVisualStyleBackColor = true;
@@ -978,6 +979,7 @@ namespace AeroScenery
             this.groupBox2.Controls.Add(this.allowShiftCorrectionCheckBox);
             this.groupBox2.Controls.Add(this.waterMaskingCheckBox);
             this.groupBox2.Controls.Add(this.chooseActionsToRunHelpImage);
+            this.groupBox2.Controls.Add(this.runBuiltInElevationConverterCheckBox);
             this.groupBox2.Controls.Add(this.downloadElevationDataCheckBox);
             this.groupBox2.Controls.Add(this.fixMissingTilesCheckBox);
             this.groupBox2.Controls.Add(this.downloadOsmDataCheckBox);
@@ -992,7 +994,7 @@ namespace AeroScenery
             this.groupBox2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(16, 336);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(381, 325);
+            this.groupBox2.Size = new System.Drawing.Size(448, 325);
             this.groupBox2.TabIndex = 7;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Actions";
@@ -1068,6 +1070,21 @@ namespace AeroScenery
             this.downloadElevationDataCheckBox.Text = "Download Elevation Data";
             this.downloadElevationDataCheckBox.UseVisualStyleBackColor = true;
             this.downloadElevationDataCheckBox.CheckedChanged += new System.EventHandler(this.downloadElevationDataCheckBox_CheckedChanged);
+            // 
+            // runBuiltInElevationConverterCheckBox
+            // 
+            this.runBuiltInElevationConverterCheckBox.AutoSize = true;
+            this.runBuiltInElevationConverterCheckBox.Enabled = false;
+            this.runBuiltInElevationConverterCheckBox.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.runBuiltInElevationConverterCheckBox.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
+            this.runBuiltInElevationConverterCheckBox.Location = new System.Drawing.Point(194, 284);
+            this.runBuiltInElevationConverterCheckBox.Name = "runBuiltInElevationConverterCheckBox";
+            this.runBuiltInElevationConverterCheckBox.Size = new System.Drawing.Size(236, 21);
+            this.runBuiltInElevationConverterCheckBox.TabIndex = 19;
+            this.runBuiltInElevationConverterCheckBox.Text = "Run Built-in converter and Install Data";
+            this.runBuiltInElevationConverterCheckBox.UseVisualStyleBackColor = true;
+            this.runBuiltInElevationConverterCheckBox.Visible = false;
+            this.runBuiltInElevationConverterCheckBox.CheckedChanged += new System.EventHandler(this.runBuiltInElevationConverterCheckBox_CheckedChanged);
             // 
             // fixMissingTilesCheckBox
             // 
@@ -1762,6 +1779,7 @@ namespace AeroScenery
         private System.Windows.Forms.CheckBox downloadOsmDataCheckBox;
         private System.Windows.Forms.CheckBox fixMissingTilesCheckBox;
         private System.Windows.Forms.CheckBox downloadElevationDataCheckBox;
+        private System.Windows.Forms.CheckBox runBuiltInElevationConverterCheckBox;
         private System.Windows.Forms.Label chooseActionsToRunHelpImage;
         private System.Windows.Forms.TextBox movingMapOutputFlightData;
         private System.Windows.Forms.GroupBox groupBox4;

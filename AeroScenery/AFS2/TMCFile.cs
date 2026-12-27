@@ -134,6 +134,54 @@ namespace AeroScenery.AFS2
             GeneratedContent = GenerateContent();
         }
 
+        /// <summary>
+        /// Informative TMC for the built-in elevation converter.
+        /// Element 0 is the first compile level, element 1 the optional second level.
+        /// </summary>
+        public string GenerateBuiltInContent()
+        {
+            string[] values = BoundingBox.Split('&')
+                               .Select(part => part.Split('=')[1].TrimEnd('&'))
+                               .ToArray();
+            string southLat = values[0];
+            string northLat = values[1];
+            string westLng = values[2];
+            string eastLng = values[3];
+
+            int meshResolutionMeter = Convert.ToInt16(MeshResolution);
+            int gridSquareLevel = Convert.ToInt16(GridSquareLevel);
+            var levels = DirectTthWriter.LevelsFor(gridSquareLevel, meshResolutionMeter);
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("<[file][][]");
+            sb.AppendLine("    <[tmcolormap_regions][][]");
+            sb.AppendLine($"        <[string] [folder_source_files][{InputFolderImages}]>");
+            sb.AppendLine("        <[bool]   [write_images_with_mask][false]>");
+            sb.AppendLine("        <[bool]   [write_ttc_files][false]>");
+            sb.AppendLine("        <[bool]   [do_heightmaps][true]>");
+            sb.AppendLine($"        <[string8][folder_destination_heightmaps][{OutputFolderTTH}]>");
+            sb.AppendLine("        <[bool]   [always_overwrite][true]>");
+            sb.AppendLine();
+            sb.AppendLine("        <[list][region_list][] // Informative only. The built-in converter writes these levels.");
+            sb.AppendLine();
+
+            for (int i = 0; i < levels.Count; i++)
+            {
+                sb.AppendLine($"            <[tmheightmap_region][element][{i}]");
+                sb.AppendLine($"                <[uint32]              [level]  [{levels[i]}]>");
+                sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <South>]");
+                sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<East> <North>]");
+                sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
+                sb.AppendLine("            >");
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("        >");
+            sb.AppendLine("    >");
+            sb.AppendLine(">");
+            return sb.ToString();
+        }
+
         // Generation of the text
         public string GenerateContent()
         {

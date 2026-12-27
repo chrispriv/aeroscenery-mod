@@ -1,7 +1,8 @@
-# TTC payload compression
+# Elevation tile compression
 
-The built-in converter writes an RFC 1950 zlib stream at offset 0x100 (CMF/FLG `78 01`,
-raw DEFLATE, Adler-32). That is the layout Aerofly FS4 and the working sample tiles use.
+The built-in elevation converter writes Aerofly `.tth` files. The payload is an
+LZHAM stream inside a tmcompress chunk, which is the layout FS4 elevation tiles use.
+Compression uses `lzham_x64.dll`.
 
-LZHAM inside a tmcompress chunk is smaller, but FS4 and the scenery decoder would not
-read those files. `lzham_x64.dll` is not required.
+The built-in image converter writes `.ttc` files as an RFC 1950 zlib stream at
+offset 0x100 (CMF/FLG `78 01`, raw DEFLATE, Adler-32). That path does not use LZHAM.

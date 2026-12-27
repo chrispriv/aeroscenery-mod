@@ -254,7 +254,8 @@ namespace AeroScenery
             actionsTip.IsBalloon = true;
             actionsTip.InitialDelay = 500;
             actionsTip.SetToolTip(this.downloadOsmDataCheckBox, "Writes a PowerShell script to download OpenStreetMap Overpass data for the selected squares.\nEnable this in Settings (Elevation/OSM) first. Run the generated script in the working folder if the automatic run is skipped.");
-            actionsTip.SetToolTip(this.downloadElevationDataCheckBox, "Writes a PowerShell script to download 30 m elevation GeoTIFFs from OpenTopography for the selected area.\nSet an OpenTopography API key in Settings first. After download, use mesh_conv.bat for Aerofly .tth mesh files.");
+            actionsTip.SetToolTip(this.downloadElevationDataCheckBox, "Downloads elevation GeoTIFFs from OpenTopography for the selected area.\nSet an OpenTopography API key in Settings first. With SDK GeoConvert, run mesh_conv.bat afterwards. With the built-in converter, use Run Built-in converter and Install Data.");
+            actionsTip.SetToolTip(this.runBuiltInElevationConverterCheckBox, "Built-in converter only. Loads the saved GeoTIFF, writes .tth files to geoconvert-tth, and copies them into the working scenery elevation folder.\nAvailable for Grid Square Size 7 to 11. Independent of Download Elevation Data, so a GeoTIFF edited in QGIS can be converted again.");
             actionsTip.SetToolTip(this.waterMaskingCheckBox, "Applies extra coastline/water masking from Carto Basemaps (OpenStreetMap).\nTurn this on in Settings (Carto API key + enhanced water masking) before it appears here.");
             actionsTip.SetToolTip(this.allowShiftCorrectionCheckBox, "Optional north-south pixel shift applied when GeoConvert runs, for stitched images that sit slightly off the grid.\nEnable the feature in Settings (GeoConvert tab), then set the offset here if a tile is misaligned.");
             actionsTip.SetToolTip(this.shiftCorrectionLevel, "North-south shift in GeoConvert levels (negative = south, positive = north).\nOnly used when Shift Correction is enabled.");
@@ -360,6 +361,7 @@ namespace AeroScenery
             {
                 downloadElevationDataCheckBox.Visible = true;
             }
+            this.UpdateBuiltInElevationUi();
 
             // Hide the box resp. option for enabling Download OSM Data if Option is Set under Settings
             if (settings.DownloadOSMDataEnable == false)
@@ -528,6 +530,7 @@ namespace AeroScenery
             this.fixMissingTilesCheckBox.Checked = false;
             this.downloadOsmDataCheckBox.Checked = false;
             this.downloadElevationDataCheckBox.Checked = false;
+            this.runBuiltInElevationConverterCheckBox.Checked = false;
 
             this.downloadImageTileCheckBox.Enabled = false;
             this.stitchImageTilesCheckBox.Enabled = false;
@@ -539,6 +542,7 @@ namespace AeroScenery
             this.fixMissingTilesCheckBox.Enabled = false;
             this.downloadOsmDataCheckBox.Enabled = false;
             this.downloadElevationDataCheckBox.Enabled = false;
+            this.runBuiltInElevationConverterCheckBox.Enabled = false;
 
             this.waterMaskingCheckBox.Checked = false;
             this.allowShiftCorrectionCheckBox.Checked = false;
@@ -569,6 +573,7 @@ namespace AeroScenery
             this.allowShiftCorrectionCheckBox.Checked = settings.AllowShiftCorrectionProcessing.Value;
             this.downloadOsmDataCheckBox.Checked = settings.DownloadOsmData.Value;
             this.downloadElevationDataCheckBox.Checked = settings.DownloadElevationData.Value;
+            this.runBuiltInElevationConverterCheckBox.Checked = settings.RunBuiltInElevationConverter.GetValueOrDefault(false);
 
             this.downloadImageTileCheckBox.Enabled = true;
             this.stitchImageTilesCheckBox.Enabled = true;
@@ -580,6 +585,7 @@ namespace AeroScenery
             this.fixMissingTilesCheckBox.Enabled = true;
             this.downloadOsmDataCheckBox.Enabled = true;
             this.downloadElevationDataCheckBox.Enabled = true;
+            this.UpdateBuiltInElevationUi();
 
             this.waterMaskingCheckBox.Enabled = true;
             this.allowShiftCorrectionCheckBox.Enabled = true;
@@ -652,6 +658,7 @@ namespace AeroScenery
             this.fixMissingTilesCheckBox.Enabled = false;
             this.downloadOsmDataCheckBox.Enabled = false;
             this.downloadElevationDataCheckBox.Enabled = false;
+            this.runBuiltInElevationConverterCheckBox.Enabled = false;
             this.installSceneryIntoAFSCheckBox.Enabled = false;
             this.copySceneryToFsgCheckBox.Enabled = false;
             this.waterMaskingCheckBox.Enabled = false;
@@ -680,6 +687,7 @@ namespace AeroScenery
                 this.fixMissingTilesCheckBox.Enabled = true;
                 this.downloadOsmDataCheckBox.Enabled = true;
                 this.downloadElevationDataCheckBox.Enabled = true;
+                this.UpdateBuiltInElevationUi();
                 this.installSceneryIntoAFSCheckBox.Enabled = this.InstallSceneryForFs4IsApplicable();
                 this.copySceneryToFsgCheckBox.Enabled = this.CopySceneryToFsgIsApplicable();
                 this.waterMaskingCheckBox.Enabled = true;
@@ -939,6 +947,8 @@ namespace AeroScenery
             {
                 this.startStopButton.Enabled = false;
             }
+
+            this.UpdateBuiltInElevationUi();
         }
 
         private void UpdateWorkingSceneryStatus()
@@ -1148,6 +1158,7 @@ namespace AeroScenery
                 this.downloadElevationDataCheckBox.Visible = true;
             }
             downloadElevationDataCheckBox_CheckedChanged(this.downloadElevationDataCheckBox, EventArgs.Empty);
+            this.UpdateBuiltInElevationUi();
 
             this.UpdateDownloadProgressBarsFromSettings();
             this.UpdateShowAirportsToolbar();
@@ -1192,6 +1203,56 @@ namespace AeroScenery
 
             this.UpdateCopySceneryToFsgVisibility();
             this.UpdateInstallSceneryForFs4Visibility();
+            this.UpdateBuiltInElevationUi();
+        }
+
+        private void UpdateBuiltInElevationUi()
+        {
+            if (this.runBuiltInElevationConverterCheckBox == null)
+            {
+                return;
+            }
+
+            var settings = AeroSceneryManager.Instance.Settings;
+            bool downloadVisible = this.downloadElevationDataCheckBox != null && this.downloadElevationDataCheckBox.Visible;
+            bool builtIn = settings.UseBuiltInTtcConverter.GetValueOrDefault(true);
+            bool show = downloadVisible && builtIn;
+            this.runBuiltInElevationConverterCheckBox.Visible = show;
+
+            bool customActions = settings.ActionSet == ActionSet.Custom && !this.ActionsRunning;
+            bool supportedSize = DirectTthWriter.SupportsGridSquareLevel(this.afsGridSquareSelectionSize);
+            bool supportedSelection = supportedSize && this.SelectedElevationSquaresSupportBuiltInConverter();
+            this.runBuiltInElevationConverterCheckBox.Enabled = show && customActions && supportedSelection;
+
+            // A size above 11, or SDK GeoConvert, clears the option so settings.xml matches the UI.
+            if ((!builtIn || this.afsGridSquareSelectionSize > 11)
+                && (this.runBuiltInElevationConverterCheckBox.Checked
+                    || settings.RunBuiltInElevationConverter.GetValueOrDefault(false)))
+            {
+                this.runBuiltInElevationConverterCheckBox.Checked = false;
+                settings.RunBuiltInElevationConverter = false;
+                AeroSceneryManager.Instance.SaveSettings();
+            }
+        }
+
+        private bool SelectedElevationSquaresSupportBuiltInConverter()
+        {
+            if (this.SelectedAFS2GridSquares == null || this.SelectedAFS2GridSquares.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (var square in this.SelectedAFS2GridSquares.Values)
+            {
+                string[] parts = square.AFS2GridSquare.Name.Split('_');
+                int level;
+                if (parts.Length < 2 || !int.TryParse(parts[1], out level) || !DirectTthWriter.SupportsGridSquareLevel(level))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public bool CopySceneryToFsgIsApplicable()
@@ -1998,6 +2059,12 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
+        private void runBuiltInElevationConverterCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            AeroSceneryManager.Instance.Settings.RunBuiltInElevationConverter = this.runBuiltInElevationConverterCheckBox.Checked;
+            AeroSceneryManager.Instance.SaveSettings();
+        }
+
         private void helpToolStripButton_Click(object sender, EventArgs e)
         {
             var url = "https://github.com/chrispriv/aeroscenery-mod";
@@ -2341,6 +2408,8 @@ namespace AeroScenery
 
                 this.processCheckBoxListEvents = true;
             }
+
+            this.UpdateBuiltInElevationUi();
         }
 
         private void sideTabControl_SelectedIndexChanged(object sender, EventArgs e)

@@ -75,6 +75,24 @@ namespace AeroScenery.Common
             return afsSceneryInstallDirectory;
         }
 
+        /// <summary>
+        /// Elevation install folder beside the image folder:
+        /// {user scenery}\{scenery}\elevation\{source}\
+        /// </summary>
+        public static string FindAFSElevationInstallDirectory(Settings settings, string sourceAbbreviation)
+        {
+            string imagesDirectory = FindAFSSceneryInstallDirectory(settings);
+            if (String.IsNullOrEmpty(imagesDirectory) || String.IsNullOrEmpty(sourceAbbreviation))
+            {
+                return null;
+            }
+
+            string sceneryDirectory = Directory.GetParent(imagesDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)).FullName;
+            string elevationDirectory = Path.Combine(sceneryDirectory, "elevation", sourceAbbreviation.ToLowerInvariant());
+            Directory.CreateDirectory(elevationDirectory);
+            return elevationDirectory;
+        }
+
         public static string GetWorkingSceneryName(Settings settings)
         {
             string sceneryName = (settings.AFSSceneryFolder ?? "myscenery").TrimEnd('\\', '/');

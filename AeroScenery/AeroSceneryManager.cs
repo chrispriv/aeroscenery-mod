@@ -798,9 +798,16 @@ namespace AeroScenery
 
                     }
 
-                    // 5. Download Elevation Data
+                    // 5. Download Elevation Data, and optionally convert the saved GeoTIFF
                     // ...
-                    if ((settings.OpenTopographyApiKey == "") && (this.settings.DownloadElevationData == true) && (this.mainForm.ActionsRunning))
+                    bool downloadElevation = this.settings.DownloadElevationData == true && this.mainForm.ActionsRunning;
+                    int elevationGridLevel = Convert.ToInt32(afs2GridSquare.Name.Split('_')[1]);
+                    bool convertElevation = UseBuiltInTtcConverter
+                        && this.settings.RunBuiltInElevationConverter.GetValueOrDefault(false)
+                        && this.mainForm.ActionsRunning
+                        && DirectTthWriter.SupportsGridSquareLevel(elevationGridLevel);
+
+                    if ((settings.OpenTopographyApiKey == "") && downloadElevation)
                     {
                         var messageBox = new CustomMessageBox("API Key need to be add in Settings to access OpenTopography for the download of elevation data of the selected area).\r\r Abort download ...",
                         "AeroScenery",
@@ -809,13 +816,21 @@ namespace AeroScenery
                         messageBox.ShowDialog();
                     }
                     //else if ((this.settings.DownloadElevationData == true) && (this.mainForm.ActionsRunning) && ((this.mainForm.SelectedAFS2GridSquares.Count() != 2) || (i != 1)))
-                    else if ((this.settings.DownloadElevationData == true) && (this.mainForm.ActionsRunning))
+                    else if (downloadElevation || convertElevation)
                         {
                         GdalBase.ConfigureAll();
                         Gdal.AllRegister();
 
-                        this.mainForm.UpdateChildTaskLabel($"Downloading Elevation Data");
-                        log.Info($"Downloading Elevation Data for the tile {afs2GridSquare.Name}");
+                        if (downloadElevation)
+                        {
+                            this.mainForm.UpdateChildTaskLabel($"Downloading Elevation Data");
+                            log.Info($"Downloading Elevation Data for the tile {afs2GridSquare.Name}");
+                        }
+                        else
+                        {
+                            this.mainForm.UpdateChildTaskLabel($"Converting Elevation Data");
+                            log.Info($"Converting Elevation Data for the tile {afs2GridSquare.Name}");
+                        }
 
                         //
                         //string meshResolution = settings.OpenTopographyDataSet.Split(' ')[0];
@@ -847,7 +862,10 @@ namespace AeroScenery
                             Directory.CreateDirectory(outputDirectory);
                         }
 
-                        //...
+                        // SDK GeoConvert still needs its shader and texture folders.
+                        // The built-in converter writes the same folders except those two.
+                        if (!UseBuiltInTtcConverter)
+                        {
                         if (String.IsNullOrEmpty(this.settings.AFS2SDKDirectory)
                             || !File.Exists(GeoConvertSdkPath.NormalizeToExe(this.settings.AFS2SDKDirectory)))
                         {
@@ -880,6 +898,7 @@ namespace AeroScenery
                                     File.Copy(newPath, newPath.Replace(textureSource, elevationDirectory + "/texture"), true);
                                 }
                             }
+                        }
                         }
 
                         //
@@ -924,10 +943,13 @@ namespace AeroScenery
                         string demPathTemp = Path.Combine(outputDirectory,tileName + "_temp.tif");
 
                         // Creates *.bat File for starting GeoConvert-Process (elevation data processing)
+                        if (!UseBuiltInTtcConverter)
+                        {
                         using (StreamWriter textBatConvert = new StreamWriter($@"{elevationDirectory}/mesh_conv.bat"))
                         {
                             string geoConvertExe = GeoConvertSdkPath.NormalizeToExe(Settings.AFS2SDKDirectory);
                             textBatConvert.WriteLine("start \"\" \"" + geoConvertExe + "\" mesh_conv.tmc");
+                        }
                         }
 
                         // Creates *.tmc File needed for the GeoConvert-Process (depending of meshresolution and gridSquareLevel)
@@ -935,8 +957,11 @@ namespace AeroScenery
                         string outputFolderTTC = $"./geoconvert-tth/";
                         var textTMCImages = new TMCElevationFile(inputFolderImages, outputFolderTTC, afsBoundingBox, meshResolution, gridSquareLevel); // this.settings.ZoomLevel
                         string outputFilePath = $@"{elevationDirectory}\mesh_conv.tmc";
-                        File.WriteAllText(outputFilePath, textTMCImages.GeneratedContent);
+                        File.WriteAllText(outputFilePath, UseBuiltInTtcConverter ? textTMCImages.GenerateBuiltInContent() : textTMCImages.GeneratedContent);
 
+                        bool elevationReady = !downloadElevation;
+                        if (downloadElevation)
+                        {
                         //
                         var downloader = new ElevationDataDownloader(openTopographyAPIUrl, outputDirectory, tileName + "_temp", openTopographyDemType, demBoundingBox, settings.OpenTopographyApiKey);
                         try
@@ -949,27 +974,6 @@ namespace AeroScenery
                                 _terrainData = loader.Load(demPathTemp);
                                 GeoTiffExporter.SaveCutoutAsGeoTiff(_terrainData.HeightMap, _terrainData, _terrainData.OriginLongitude, _terrainData.OriginLatitude, demPath);
                                 File.Delete(demPathTemp );
-
-                                // Test path: same height grid as the GeoTIFF, written straight to .tth.
-                                // mesh_conv.bat and geoconvert-tth stay unchanged.
-                                try
-                                {
-                                    int directTiles = DirectTthWriter.WriteFromTerrain(
-                                        _terrainData,
-                                        elevationDirectory,
-                                        Convert.ToInt32(gridSquareLevel),
-                                        Convert.ToInt32(meshResolution),
-                                        afs2GridSquare.WestLongitude,
-                                        afs2GridSquare.SouthLatitude,
-                                        afs2GridSquare.EastLongitude,
-                                        afs2GridSquare.NorthLatitude);
-                                    log.InfoFormat("Wrote {0} direct TTH test files to {1}", directTiles, Path.Combine(elevationDirectory, DirectTthWriter.OutputFolderName));
-                                }
-                                catch (Exception directEx)
-                                {
-                                    log.Error("Direct TTH test write failed", directEx);
-                                }
-
                             });
 
                             // Creates *.aid-File for running GeoConvert-Process (elevation data processing)
@@ -1002,12 +1006,25 @@ namespace AeroScenery
                                 this.dataRepository.SetOsmDownloaded(afs2GridSquare.Name);
                             }
 
+                            elevationReady = true;
                         }
                         catch (Exception ex)
                         {
                             // Fehlerbehandlung
                             this.mainForm.UpdateChildTaskLabel($"Error while downloading Elevation Data (refer to Log)");
                             log.Info($"Error while downloading and transforming Elevation Data for the tile {afs2GridSquare.Name} : {ex.Message}");
+                        }
+                        }
+
+                        if (convertElevation && elevationReady)
+                        {
+                            await this.ConvertAndInstallElevationAsync(
+                                afs2GridSquare,
+                                elevationDirectory,
+                                demPath,
+                                meshResolution,
+                                gridSquareLevel,
+                                openTopographyDemType);
                         }
                     }
 
@@ -1423,6 +1440,73 @@ namespace AeroScenery
         /// folder. Choosing the action is the confirmation, so the user is not prompted per square -
         /// a run left unattended has to be able to finish on its own.
         /// </summary>
+        /// <summary>
+        /// Loads the saved elevation GeoTIFF, writes .tth files, and copies them into
+        /// the working scenery elevation folder. The GeoTIFF is read again so a file
+        /// edited in QGIS is the source of the conversion.
+        /// </summary>
+        private async Task ConvertAndInstallElevationAsync(
+            AFS2GridSquare afs2GridSquare,
+            string elevationDirectory,
+            string demPath,
+            string meshResolution,
+            string gridSquareLevel,
+            string elevationSource)
+        {
+            if (!File.Exists(demPath))
+            {
+                this.mainForm.UpdateChildTaskLabel("Elevation GeoTIFF not found");
+                log.ErrorFormat("Elevation GeoTIFF not found for {0}: {1}", afs2GridSquare.Name, demPath);
+                return;
+            }
+
+            this.mainForm.UpdateChildTaskLabel("Converting Elevation Data");
+            log.InfoFormat("Converting elevation GeoTIFF for {0}", afs2GridSquare.Name);
+
+            try
+            {
+                List<string> written = null;
+                await Task.Run(() =>
+                {
+                    GdalBase.ConfigureAll();
+                    Gdal.AllRegister();
+                    var loader = new GeoTiffLoader();
+                    TerrainData terrain = loader.Load(demPath);
+                    written = DirectTthWriter.WriteFromTerrain(
+                        terrain,
+                        elevationDirectory,
+                        Convert.ToInt32(gridSquareLevel),
+                        Convert.ToInt32(meshResolution),
+                        afs2GridSquare.WestLongitude,
+                        afs2GridSquare.SouthLatitude,
+                        afs2GridSquare.EastLongitude,
+                        afs2GridSquare.NorthLatitude);
+                });
+
+                string installDirectory = DirectoryHelper.FindAFSElevationInstallDirectory(this.settings, elevationSource);
+                if (installDirectory == null)
+                {
+                    log.Error("Elevation install folder could not be created.");
+                    this.mainForm.UpdateChildTaskLabel("Elevation conversion finished, install folder missing");
+                    return;
+                }
+
+                foreach (string sourcePath in written)
+                {
+                    string destinationPath = Path.Combine(installDirectory, Path.GetFileName(sourcePath));
+                    File.Copy(sourcePath, destinationPath, true);
+                }
+
+                log.InfoFormat("Wrote and installed {0} elevation tiles for {1} into {2}", written.Count, afs2GridSquare.Name, installDirectory);
+                this.mainForm.UpdateChildTaskLabel("Elevation conversion and install completed");
+            }
+            catch (Exception ex)
+            {
+                this.mainForm.UpdateChildTaskLabel("Error while converting Elevation Data (refer to Log)");
+                log.Error("Built-in elevation conversion failed for " + afs2GridSquare.Name, ex);
+            }
+        }
+
         private async Task InstallSceneryAsync()
         {
             this.mainForm.UpdateChildTaskLabel("Installing Scenery");

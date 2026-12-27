@@ -165,6 +165,7 @@ namespace AeroScenery.Data
             log.Info(String.Format("GeoConvertWriteRawFiles: {0}", settings.GeoConvertWriteRawFiles));
             log.Info(String.Format("GeoConvertDoMultipleSmallerRuns: {0}", settings.GeoConvertDoMultipleSmallerRuns));
             log.Info(String.Format("UseBuiltInTtcConverter: {0}", settings.UseBuiltInTtcConverter));
+            log.Info(String.Format("RunBuiltInElevationConverter: {0}", settings.RunBuiltInElevationConverter));
             log.Info(String.Format("ConverterThreads: {0}", settings.ConverterThreads));
             log.Info(String.Format("BuiltInConvertTarget: {0}", settings.BuiltInConvertTarget));
             log.Info(String.Format("ShowMultipleConcurrentSquaresWarning: {0}", settings.ShowMultipleConcurrentSquaresWarning));
@@ -440,6 +441,9 @@ namespace AeroScenery.Data
 
             if (settings.DownloadElevationData == null)
                 settings.DownloadElevationData = false;
+
+            if (settings.RunBuiltInElevationConverter == null)
+                settings.RunBuiltInElevationConverter = false;
 
             if (settings.WaterMaskingEnable == null)
                 settings.WaterMaskingEnable = false;

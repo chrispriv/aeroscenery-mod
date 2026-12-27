@@ -47,6 +47,12 @@ namespace AeroScenery.Common
   
         public bool? DownloadElevationData { get; set; }
 
+        /// <summary>
+        /// Built-in elevation converter. Loads the saved GeoTIFF, writes .tth files,
+        /// and copies them into the working scenery elevation folder.
+        /// </summary>
+        public bool? RunBuiltInElevationConverter { get; set; }
+
         public bool? RunTreesDetection { get; set; }
         public bool? RunTreesDetectionMask { get; set; }
         public bool? RunTreesDetectionDetection { get; set; }
