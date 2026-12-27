@@ -950,6 +950,26 @@ namespace AeroScenery
                                 GeoTiffExporter.SaveCutoutAsGeoTiff(_terrainData.HeightMap, _terrainData, _terrainData.OriginLongitude, _terrainData.OriginLatitude, demPath);
                                 File.Delete(demPathTemp );
 
+                                // Test path: same height grid as the GeoTIFF, written straight to .tth.
+                                // mesh_conv.bat and geoconvert-tth stay unchanged.
+                                try
+                                {
+                                    int directTiles = DirectTthWriter.WriteFromTerrain(
+                                        _terrainData,
+                                        elevationDirectory,
+                                        Convert.ToInt32(gridSquareLevel),
+                                        Convert.ToInt32(meshResolution),
+                                        afs2GridSquare.WestLongitude,
+                                        afs2GridSquare.SouthLatitude,
+                                        afs2GridSquare.EastLongitude,
+                                        afs2GridSquare.NorthLatitude);
+                                    log.InfoFormat("Wrote {0} direct TTH test files to {1}", directTiles, Path.Combine(elevationDirectory, DirectTthWriter.OutputFolderName));
+                                }
+                                catch (Exception directEx)
+                                {
+                                    log.Error("Direct TTH test write failed", directEx);
+                                }
+
                             });
 
                             // Creates *.aid-File for running GeoConvert-Process (elevation data processing)

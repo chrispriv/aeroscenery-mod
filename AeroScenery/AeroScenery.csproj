@@ -187,6 +187,7 @@
   <ItemGroup>
     <Compile Include="AeroSceneryManager.cs" />
     <Compile Include="AFS2\AFS2Grid.cs" />
+    <Compile Include="AFS2\DirectTthWriter.cs" />
     <Compile Include="AFS2\AFS2GridSquare.cs" />
     <Compile Include="AFS2\AFS2World.cs" />
     <Compile Include="AFS2\AFSFileGenerator.cs" />
@@ -502,6 +503,9 @@
     <None Include="Resources\no.png" />
     <None Include="Resources\nz.png" />
     <Content Include="Resources\external_dll\AeroflyBridge.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Native\lzham_x64.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Resources\picture_edit.png" />
