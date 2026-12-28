@@ -17,8 +17,12 @@ namespace AeroScenery.UI
 {
     public partial class ImageProcessingPreviewForm : Form
     {
-        // The orignal sample bitmap without any adjustments
+        // The original preview bitmap without any adjustments.
+        // Large stitched images are reduced to a centered 1:1 crop first.
         private Bitmap originalPreviewImage;
+
+        private const int PreviewCropWidth = 1920;
+        private const int PreviewCropHeight = 1440;
 
         /*Semi Rural Green
 Semi Rual Arid
@@ -53,8 +57,12 @@ Urban 2*/
 
         public async Task UpdateImage(ImageProcessingSettings imageProcessingSettings)
         {
+            if (this.originalPreviewImage == null)
+            {
+                return;
+            }
 
-            Bitmap tempBitmap = tempBitmap = (Bitmap)this.originalPreviewImage.Clone(); ;
+            Bitmap tempBitmap = (Bitmap)this.originalPreviewImage.Clone();
 
             await Task.Run(() =>
             {
@@ -72,7 +80,14 @@ Urban 2*/
 
                 lock (this.previewPictureBox)
                 {
+                    Image previous = this.previewPictureBox.Image;
                     this.previewPictureBox.Image = tempBitmap;
+                    if (previous != null
+                        && !Object.ReferenceEquals(previous, this.originalPreviewImage)
+                        && !Object.ReferenceEquals(previous, tempBitmap))
+                    {
+                        previous.Dispose();
+                    }
                 }
             });
 
@@ -83,16 +98,7 @@ Urban 2*/
             var applicationPath = AeroSceneryManager.Instance.ApplicationPath;
             var pathToImage = String.Format("{0}{1}Resources{1}SampleImages{1}semi_rural_green.jpg", applicationPath, Path.DirectorySeparatorChar);
 
-            if (this.originalPreviewImage != null)
-            {
-                this.originalPreviewImage.Dispose();
-                this.originalPreviewImage = null;
-
-            }
-
-            this.originalPreviewImage = new Bitmap(pathToImage);
-
-            this.previewPictureBox.Image = this.originalPreviewImage;
+            this.SetPreviewImage(new Bitmap(pathToImage));
         }
 
         private void previewImageCombo_SelectedIndexChanged(object sender, EventArgs e)
@@ -138,16 +144,7 @@ Urban 2*/
 
             var pathToImage = String.Format("{0}{1}Resources{1}SampleImages{1}{2}", applicationPath, Path.DirectorySeparatorChar, imageName);
 
-            if (this.originalPreviewImage != null)
-            {
-                this.originalPreviewImage.Dispose();
-                this.originalPreviewImage = null;
-            }
-
-            this.originalPreviewImage = new Bitmap(pathToImage);
-
-            this.previewPictureBox.Image = this.originalPreviewImage;
-
+            this.SetPreviewImage(new Bitmap(pathToImage));
         }
 
         private void openImageButton_Click(object sender, EventArgs e)
@@ -163,16 +160,62 @@ Urban 2*/
 
                 if (dialog.ShowDialog() == DialogResult.OK)
                 {
-                    if (this.originalPreviewImage != null)
-                    {
-                        this.originalPreviewImage.Dispose();
-                        this.originalPreviewImage = null;
-                    }
-
-                    this.originalPreviewImage = new Bitmap(dialog.FileName);
-                    this.previewPictureBox.Image = this.originalPreviewImage;
+                    this.SetPreviewImage(new Bitmap(dialog.FileName));
                 }
             }
+        }
+
+        /// <summary>
+        /// Keeps a centered 1:1 crop when the image is larger than the preview crop.
+        /// The full bitmap is released afterwards so slider updates stay responsive.
+        /// </summary>
+        private void SetPreviewImage(Bitmap loaded)
+        {
+            Bitmap preview = CreatePreviewCrop(loaded);
+            if (!Object.ReferenceEquals(preview, loaded))
+            {
+                loaded.Dispose();
+            }
+
+            Image previous = this.previewPictureBox.Image;
+            Bitmap oldOriginal = this.originalPreviewImage;
+            this.originalPreviewImage = preview;
+            this.previewPictureBox.Image = preview;
+
+            if (oldOriginal != null && !Object.ReferenceEquals(oldOriginal, preview))
+            {
+                oldOriginal.Dispose();
+            }
+            if (previous != null
+                && !Object.ReferenceEquals(previous, preview)
+                && !Object.ReferenceEquals(previous, oldOriginal))
+            {
+                previous.Dispose();
+            }
+        }
+
+        private static Bitmap CreatePreviewCrop(Bitmap source)
+        {
+            int width = Math.Min(PreviewCropWidth, source.Width);
+            int height = Math.Min(PreviewCropHeight, source.Height);
+            if (width == source.Width && height == source.Height)
+            {
+                return source;
+            }
+
+            int x = (source.Width - width) / 2;
+            int y = (source.Height - height) / 2;
+            var crop = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var graphics = Graphics.FromImage(crop))
+            {
+                graphics.DrawImage(
+                    source,
+                    new Rectangle(0, 0, width, height),
+                    new Rectangle(x, y, width, height),
+                    GraphicsUnit.Pixel);
+            }
+
+            return crop;
         }
 
         /// <summary>
