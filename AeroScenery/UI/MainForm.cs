@@ -2990,33 +2990,62 @@ namespace AeroScenery
                 }
                 else
                 {
-                    // Perform geocoding for location search using OpenSreeet Map Data 
-                    var geoCoder = GMapProviders.OpenStreetMap;
-
-                    // Receive list of points found and status code
-                    List<PointLatLng> geocodingPointList;
-                    var locations = geoCoder.GetPoints(inputBoxText, out geocodingPointList);
-
-                    // Check whether the search was successful
-                    if (geocodingPointList != null && geocodingPointList.Count > 0)
-                    {
-                        // Use the first item from the list (if several were found)
-                        var location = geocodingPointList.First();
-
-                        // Show the coordinates on the map
-                        this.mainMap.Position = new PointLatLng(location.Lat, location.Lng);
-                        this.mainMap.Zoom = 12;
-                    }
-                    else
-                    {
-                        var messageBox = new CustomMessageBox(String.Format("Map Tile/ Location '{0}' not found", inputBoxText),
-                        "AeroScenery",
-                        MessageBoxIcon.Information);
-
-                        messageBox.ShowDialog();
-                    }
+                    this.JumpToLocationSearch(inputBoxText);
                 }
             }
+        }
+
+        /// <summary>
+        /// Geocodes a place name. One hit jumps immediately. Several hits ask the user to choose.
+        /// </summary>
+        private void JumpToLocationSearch(string query)
+        {
+            List<NominatimSearchResult> results;
+            try
+            {
+                results = NominatimLocationSearch.Search(query);
+            }
+            catch (Exception ex)
+            {
+                log.Info("Location search failed for '" + query + "': " + ex.Message);
+                var failedBox = new CustomMessageBox(String.Format("Location search for '{0}' failed", query),
+                    "AeroScenery",
+                    MessageBoxIcon.Information);
+                failedBox.ShowDialog();
+                return;
+            }
+
+            if (results == null || results.Count == 0)
+            {
+                var messageBox = new CustomMessageBox(String.Format("Map Tile/ Location '{0}' not found", query),
+                    "AeroScenery",
+                    MessageBoxIcon.Information);
+                messageBox.ShowDialog();
+                return;
+            }
+
+            NominatimSearchResult selected = results[0];
+            if (results.Count > 1)
+            {
+                var labels = new List<string>();
+                foreach (var result in results)
+                {
+                    labels.Add(result.ListLabel);
+                }
+
+                using (var dialog = new LocationSearchResultsDialog(query, labels))
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK || dialog.SelectedIndex < 0 || dialog.SelectedIndex >= results.Count)
+                    {
+                        return;
+                    }
+
+                    selected = results[dialog.SelectedIndex];
+                }
+            }
+
+            this.mainMap.Position = new PointLatLng(selected.Latitude, selected.Longitude);
+            this.mainMap.Zoom = 12;
         }
 
         private void mainMap_Load(object sender, EventArgs e)

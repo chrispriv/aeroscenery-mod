@@ -1,4 +1,5 @@
 using AeroScenery.ImageProcessing;
+using AeroScenery.OrthoPhotoSources;
 using AForge;
 using AForge.Imaging.Filters;
 using System;
@@ -151,27 +152,71 @@ Urban 2*/
 
         private void openImageButton_Click(object sender, EventArgs e)
         {
-            this.openFileDialog1.Title = "Open Image File";
-            this.openFileDialog1.FileName = "";
-            //this.openFileDialog1.Filter = "JPEG Files (*.jpg)|*.jpg|PNG Files (*.png)|*.png|All Files (*.*)|*.*";
-            this.openFileDialog1.Filter = "PNG Files (*.png)|*.png|JPEG Files (*.jpg)|*.jpg|All Files (*.*)|*.*";
-            this.openFileDialog1.InitialDirectory = AeroScenery.AeroSceneryManager.Instance.Settings.AFS2Directory;
-            this.openFileDialog1.CheckFileExists = true;
-            this.openFileDialog1.CheckPathExists = true;
-
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            using (var dialog = new OpenFileDialog())
             {
-                if (this.originalPreviewImage != null)
+                dialog.Title = "Open Image File";
+                dialog.FileName = "";
+                dialog.Filter = "PNG Files (*.png)|*.png|JPEG Files (*.jpg)|*.jpg|All Files (*.*)|*.*";
+                dialog.InitialDirectory = this.GetOpenImageInitialDirectory();
+                dialog.CheckFileExists = true;
+                dialog.CheckPathExists = true;
+
+                if (dialog.ShowDialog() == DialogResult.OK)
                 {
-                    this.originalPreviewImage.Dispose();
-                    this.originalPreviewImage = null;
+                    if (this.originalPreviewImage != null)
+                    {
+                        this.originalPreviewImage.Dispose();
+                        this.originalPreviewImage = null;
+                    }
 
+                    this.originalPreviewImage = new Bitmap(dialog.FileName);
+                    this.previewPictureBox.Image = this.originalPreviewImage;
                 }
-
-                this.originalPreviewImage = new Bitmap(openFileDialog1.FileName);
-
-                this.previewPictureBox.Image = this.originalPreviewImage;
             }
+        }
+
+        /// <summary>
+        /// Prefer the active tile's stitched folder for the current image source and zoom.
+        /// Fall back to the tile working folder used by the map right-click, then to the old default.
+        /// </summary>
+        private string GetOpenImageInitialDirectory()
+        {
+            var settings = AeroSceneryManager.Instance.Settings;
+            string fallback = settings.AFS2Directory;
+
+            MainForm mainForm = null;
+            foreach (Form form in Application.OpenForms)
+            {
+                mainForm = form as MainForm;
+                if (mainForm != null)
+                {
+                    break;
+                }
+            }
+
+            var square = mainForm == null ? null : mainForm.SelectedAFS2GridSquare;
+            if (square == null || String.IsNullOrEmpty(square.Name) || String.IsNullOrEmpty(settings.WorkingDirectory))
+            {
+                return fallback;
+            }
+
+            string tileDirectory = Path.Combine(settings.WorkingDirectory, square.Name);
+            if (settings.OrthophotoSource.HasValue && settings.ZoomLevel.HasValue)
+            {
+                string sourceName = OrthophotoSourceDirectoryName.GetDirectoryName(settings.OrthophotoSource.Value);
+                string stitchedDirectory = Path.Combine(tileDirectory, sourceName, settings.ZoomLevel.Value + "-stitched");
+                if (Directory.Exists(stitchedDirectory))
+                {
+                    return stitchedDirectory;
+                }
+            }
+
+            if (Directory.Exists(tileDirectory))
+            {
+                return tileDirectory;
+            }
+
+            return fallback;
         }
     }
 }

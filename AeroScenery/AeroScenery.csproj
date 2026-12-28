@@ -228,6 +228,7 @@
     <Compile Include="Common\GeoCoordinate.cs" />
     <Compile Include="Common\GeoCoordinatesHelper.cs" />
     <Compile Include="Common\GMapProviderHelper.cs" />
+    <Compile Include="Common\NominatimLocationSearch.cs" />
     <Compile Include="Common\ImageTile.cs" />
     <Compile Include="Common\OrthophotoSourceSettings.cs" />
     <Compile Include="Common\Point.cs" />
@@ -235,6 +236,9 @@
     <Compile Include="Common\StitchedImage.cs" />
     <Compile Include="Common\TextBoxAppender.cs" />
     <Compile Include="Controls\CustomeInputBox.cs" />
+    <Compile Include="Controls\LocationSearchResultsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Controls\CustomExceptionMessageBox.cs">
       <SubType>Form</SubType>
     </Compile>
