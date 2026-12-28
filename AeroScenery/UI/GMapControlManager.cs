@@ -1,5 +1,6 @@
 using AeroScenery.AFS2;
 using GMap.NET.WindowsForms;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace AeroScenery.UI
@@ -50,6 +51,63 @@ namespace AeroScenery.UI
             polygonOverlay.IsVisibile = true;
 
             return polygonOverlay;
+        }
+
+        /// <summary>
+        /// Draws streamed Aerofly image tiles as one display-only overlay.
+        /// Tiles must already be ordered from level 9 to 14 so finer coverage paints on top.
+        /// </summary>
+        public GMapOverlay DrawStreamedCoverage(IList<StreamedTtcTile> tiles)
+        {
+            GMapOverlay overlay = new GMapOverlay("StreamedCoverage");
+            overlay.IsHitTestVisible = false;
+
+            if (tiles != null)
+            {
+                foreach (StreamedTtcTile tile in tiles)
+                {
+                    GMapPolygon polygon = new GMapPolygon(tile.Coordinates, tile.Name);
+                    polygon.Fill = new SolidBrush(Color.FromArgb(FillAlpha(tile.Level), Color.Red));
+                    polygon.Stroke = new Pen(Color.FromArgb(StrokeAlpha(tile.Level), Color.DarkRed), 1);
+                    overlay.Polygons.Add(polygon);
+                }
+            }
+
+            this.GMapControl.Overlays.Add(overlay);
+            this.GMapControl.Refresh();
+            // GMap.NET only paints a newly added overlay after a visibility toggle.
+            overlay.IsVisibile = false;
+            overlay.IsVisibile = true;
+
+            return overlay;
+        }
+
+        private static int FillAlpha(int level)
+        {
+            switch (level)
+            {
+                case 9: return 25;
+                case 10: return 35;
+                case 11: return 50;
+                case 12: return 65;
+                case 13: return 85;
+                case 14: return 110;
+                default: return 40;
+            }
+        }
+
+        private static int StrokeAlpha(int level)
+        {
+            switch (level)
+            {
+                case 9: return 90;
+                case 10: return 110;
+                case 11: return 130;
+                case 12: return 150;
+                case 13: return 175;
+                case 14: return 210;
+                default: return 140;
+            }
         }
 
     }

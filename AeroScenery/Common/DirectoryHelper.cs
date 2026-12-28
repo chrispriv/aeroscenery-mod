@@ -15,6 +15,47 @@ namespace AeroScenery.Common
         }
 
         /// <summary>
+        /// Streamed Aerofly image tiles live in {FS4 user folder}\sd\scenery\images.
+        /// The configured user scenery folder is typically {FS4 user folder}\addons\scenery,
+        /// so this walks up from that path and falls back to Documents\Aerofly FS 4.
+        /// Returns the expected folder even when it does not exist, so the caller can name it.
+        /// </summary>
+        public static string FindFs4StreamedImagesDirectory(Settings settings)
+        {
+            var candidates = new System.Collections.Generic.List<string>();
+
+            if (settings != null && !String.IsNullOrEmpty(settings.AFS2UserDirectory))
+            {
+                DirectoryInfo directory = new DirectoryInfo(
+                    settings.AFS2UserDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+
+                for (int i = 0; i < 6 && directory != null; i++)
+                {
+                    candidates.Add(Path.Combine(directory.FullName, "sd", "scenery", "images"));
+                    directory = directory.Parent;
+                }
+            }
+
+            string documentsFallback = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "Aerofly FS 4",
+                "sd",
+                "scenery",
+                "images");
+            candidates.Add(documentsFallback);
+
+            foreach (string candidate in candidates)
+            {
+                if (Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return documentsFallback;
+        }
+
+        /// <summary>
         /// Gets and checks the existence of the configured directory to install scenery into
         /// </summary>
         /// <param name="settings"></param>

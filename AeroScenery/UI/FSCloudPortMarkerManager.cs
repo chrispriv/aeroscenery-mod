@@ -130,6 +130,20 @@ namespace AeroScenery.UI
             }
         }
 
+        /// <summary>
+        /// Keeps airport markers above later display overlays without reloading the airport list.
+        /// </summary>
+        public void BringAirportMarkersToFront()
+        {
+            if (this.GMapControl == null || !this.GMapControl.Overlays.Contains(airportMarkers))
+            {
+                return;
+            }
+
+            this.GMapControl.Overlays.Remove(airportMarkers);
+            this.GMapControl.Overlays.Add(airportMarkers);
+        }
+
         public void ShowAirportPopup(string icao, Form form, Point location)
         {
             FSCloudPortAirport airport = null;

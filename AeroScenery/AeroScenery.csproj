@@ -213,6 +213,7 @@
     <Compile Include="AFS2\TtcConverterManager.cs" />
     <Compile Include="AFS2\TtcFile.cs" />
     <Compile Include="AFS2\TtcMipChain.cs" />
+    <Compile Include="AFS2\StreamedTtcCoverage.cs" />
     <Compile Include="AFS2\TtcTileName.cs" />
     <Compile Include="AFS2\TtcTileWriter.cs" />
     <Compile Include="AFS2\TtcToneCurve.cs" />

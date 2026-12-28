@@ -51,6 +51,8 @@ namespace AeroScenery
         private IDataRepository dataRepository;
         private GridSquareMapper gridSquareMapper;
         private GMapOverlay activeGridSquareOverlay;
+        private GMapOverlay streamedCoverageOverlay;
+        private bool streamedCoverageVisible;
         private bool actionsRunning;
         private readonly ILog log = LogManager.GetLogger("AeroScenery");
         private GMapControlManager gMapControlManager;
@@ -414,6 +416,7 @@ namespace AeroScenery
             this.fsCloudPortMarkerManager.LoadAirportsInView = this.LoadOurAirportsForMap;
             this.fsCloudPortMarkerManager.LoadRunwaysForAirport = this.LoadOurRunwaysForAirport;
             this.UpdateShowAirportsToolbar();
+            this.HideStreamedCoverage();
 
             this.LoadDownloadedGridSquares();
 
@@ -511,6 +514,10 @@ namespace AeroScenery
             {
                 this.showAirportsToolstripButton.Text = "Show Airports";
             }
+
+            this.showStreamedCoverageToolstripButton.Text = this.streamedCoverageVisible
+                ? "Hide Global Data"
+                : "Show Global Data";
 
             this.UpdateDownloadProgressBarsFromSettings();
 
@@ -859,6 +866,7 @@ namespace AeroScenery
             this.SelectedAFS2GridSquare = gridSquare;
             this.UpdateStatusStrip();
             this.UpdateToolStrip();
+            this.KeepStreamedCoverageOnTop();
 
             log.InfoFormat("Grid square {0} selected", gridSquare.Name);
         }
@@ -1020,6 +1028,8 @@ namespace AeroScenery
                 this.DownloadedAFS2GridSquares[afs2GridSqure.Name] = gridSquareViewModel;
 
             }
+
+            this.KeepStreamedCoverageOnTop();
         }
 
         public void AddDownloadedGridSquare(AFS2GridSquare afs2GridSqure)
@@ -1037,6 +1047,7 @@ namespace AeroScenery
             gridSquareViewModel.AFS2GridSquare = afs2GridSqure;
 
             this.DownloadedAFS2GridSquares[afs2GridSqure.Name] = gridSquareViewModel;
+            this.KeepStreamedCoverageOnTop();
 
         }
         public void AddDataGridSquare(AFS2GridSquare afs2GridSqure)
@@ -1054,6 +1065,7 @@ namespace AeroScenery
             gridSquareViewModel.AFS2GridSquare = afs2GridSqure;
 
             this.DownloadedAFS2GridSquares[afs2GridSqure.Name] = gridSquareViewModel;
+            this.KeepStreamedCoverageOnTop();
         }
 
         public void PromoteElevationOnlySquareToDownloaded(AFS2GridSquare afs2GridSquare)
@@ -2701,6 +2713,109 @@ namespace AeroScenery
             }
         }
 
+        private void showStreamedCoverageToolstripButton_Click(object sender, EventArgs e)
+        {
+            if (this.streamedCoverageVisible)
+            {
+                this.HideStreamedCoverage();
+            }
+            else
+            {
+                this.ShowStreamedCoverage();
+            }
+        }
+
+        private void ShowStreamedCoverage()
+        {
+            string imagesDirectory = DirectoryHelper.FindFs4StreamedImagesDirectory(AeroSceneryManager.Instance.Settings);
+            if (String.IsNullOrEmpty(imagesDirectory) || !Directory.Exists(imagesDirectory))
+            {
+                MessageBox.Show(
+                    "The global scenery folder was not found:\n" + imagesDirectory,
+                    "AeroScenery",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                this.HideStreamedCoverage();
+                return;
+            }
+
+            List<StreamedTtcTile> tiles;
+            try
+            {
+                tiles = StreamedTtcCoverage.Scan(imagesDirectory);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to scan global scenery image tiles", ex);
+                MessageBox.Show(
+                    "The global scenery folder could not be scanned:\n" + imagesDirectory,
+                    "AeroScenery",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                this.HideStreamedCoverage();
+                return;
+            }
+
+            if (tiles.Count == 0)
+            {
+                MessageBox.Show(
+                    "No global scenery image tiles of levels 9 to 14 were found in:\n" + imagesDirectory,
+                    "AeroScenery",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                this.HideStreamedCoverage();
+                return;
+            }
+
+            this.HideStreamedCoverage();
+            this.streamedCoverageOverlay = this.gMapControlManager.DrawStreamedCoverage(tiles);
+            this.streamedCoverageVisible = true;
+            this.showStreamedCoverageToolstripButton.Text = "Hide Global Data";
+            this.KeepStreamedCoverageOnTop();
+
+            log.InfoFormat("Global data: {0} tiles from {1}", tiles.Count, imagesDirectory);
+        }
+
+        private void HideStreamedCoverage()
+        {
+            this.RemoveMapOverlay(this.streamedCoverageOverlay);
+            this.streamedCoverageOverlay = null;
+            this.streamedCoverageVisible = false;
+            if (this.showStreamedCoverageToolstripButton != null)
+            {
+                this.showStreamedCoverageToolstripButton.Text = "Show Global Data";
+            }
+        }
+
+        /// <summary>
+        /// New tile overlays are appended and would otherwise cover the streamed coverage.
+        /// Airport, aircraft and trace overlays stay above the coverage.
+        /// </summary>
+        private void KeepStreamedCoverageOnTop()
+        {
+            if (!this.streamedCoverageVisible || this.streamedCoverageOverlay == null)
+            {
+                return;
+            }
+
+            this.BringOverlayToFront(this.streamedCoverageOverlay);
+            this.fsCloudPortMarkerManager.BringAirportMarkersToFront();
+            this.BringOverlayToFront(this.airplaneMarkers);
+            this.BringOverlayToFront(this.traceOverlay);
+            this.mainMap.Refresh();
+        }
+
+        private void BringOverlayToFront(GMapOverlay overlay)
+        {
+            if (overlay == null || !this.mainMap.Overlays.Contains(overlay))
+            {
+                return;
+            }
+
+            this.mainMap.Overlays.Remove(overlay);
+            this.mainMap.Overlays.Add(overlay);
+        }
+
         private void mapTypeToolStripDropDown_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
             switch (e.ClickedItem.Tag)
@@ -2987,6 +3102,7 @@ namespace AeroScenery
                     this.mainMap.Position = new PointLatLng((aFS2GridSquareSearch.NorthLatitude + aFS2GridSquareSearch.SouthLatitude) / 2, (aFS2GridSquareSearch.WestLongitude + aFS2GridSquareSearch.EastLongitude) / 2);
                     this.mainMap.Zoom = 10;
                     this.activeGridSquareOverlay = this.gMapControlManager.DrawGridSquare(aFS2GridSquareSearch, GridSquareDisplayType.Show);
+                    this.KeepStreamedCoverageOnTop();
                 }
                 else
                 {
@@ -3560,6 +3676,7 @@ namespace AeroScenery
 
                 airplaneMarkers = new GMapOverlay("airplaneMarkers");
                 mainMap.Overlays.Add(airplaneMarkers);
+                this.KeepStreamedCoverageOnTop();
                 mainMap.AutoScroll = false;
                 mainMap.ShowCenter = false;
 
@@ -3642,6 +3759,7 @@ namespace AeroScenery
                 // Route zum Overlay hinzufügen und Overlay zur Karte hinzufügen
                 traceOverlay.Routes.Add(traceRoute);
                 mainMap.Overlays.Add(traceOverlay);
+                this.KeepStreamedCoverageOnTop();
             }
             else
             {

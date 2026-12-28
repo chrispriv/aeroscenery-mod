@@ -43,6 +43,7 @@ namespace AeroScenery
             this.openUserFolderToolstripButton = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.showAirportsToolstripButton = new System.Windows.Forms.ToolStripButton();
+            this.showStreamedCoverageToolstripButton = new System.Windows.Forms.ToolStripButton();
             this.mapTypeToolStripDropDown = new System.Windows.Forms.ToolStripDropDownButton();
             this.hybridToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.satelliteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -252,6 +253,7 @@ namespace AeroScenery
             this.openUserFolderToolstripButton,
             this.toolStripSeparator4,
             this.showAirportsToolstripButton,
+            this.showStreamedCoverageToolstripButton,
             this.mapTypeToolStripDropDown,
             this.toolStripSeparator7,
             this.toolStripLabel2,
@@ -311,6 +313,16 @@ namespace AeroScenery
             this.showAirportsToolstripButton.ToolTipText = "Show airports from an optional OurAirports import on the map";
             this.showAirportsToolstripButton.Visible = false;
             this.showAirportsToolstripButton.Click += new System.EventHandler(this.showAirportsToolstripButton_Click);
+            // 
+            // showStreamedCoverageToolstripButton
+            // 
+            this.showStreamedCoverageToolstripButton.Image = global::AeroScenery.Resources.AeroSceneryImages.world_icon;
+            this.showStreamedCoverageToolstripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.showStreamedCoverageToolstripButton.Name = "showStreamedCoverageToolstripButton";
+            this.showStreamedCoverageToolstripButton.Size = new System.Drawing.Size(128, 29);
+            this.showStreamedCoverageToolstripButton.Text = "Show Global Data";
+            this.showStreamedCoverageToolstripButton.ToolTipText = "Show streamed Aerofly global scenery tiles from the sd cache";
+            this.showStreamedCoverageToolstripButton.Click += new System.EventHandler(this.showStreamedCoverageToolstripButton_Click);
             // 
             // mapTypeToolStripDropDown
             // 
@@ -1759,6 +1771,7 @@ namespace AeroScenery
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
         private System.Windows.Forms.Button autoSelectAFSLevelsButton;
         private System.Windows.Forms.ToolStripButton showAirportsToolstripButton;
+        private System.Windows.Forms.ToolStripButton showStreamedCoverageToolstripButton;
         private System.Windows.Forms.ToolStripDropDownButton mapTypeToolStripDropDown;
         private System.Windows.Forms.ToolStripMenuItem hybridToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem satelliteToolStripMenuItem;
