@@ -255,7 +255,7 @@ namespace AeroScenery
             actionsTip.InitialDelay = 500;
             actionsTip.SetToolTip(this.downloadOsmDataCheckBox, "Writes a PowerShell script to download OpenStreetMap Overpass data for the selected squares.\nEnable this in Settings (Elevation/OSM) first. Run the generated script in the working folder if the automatic run is skipped.");
             actionsTip.SetToolTip(this.downloadElevationDataCheckBox, "Downloads elevation GeoTIFFs from OpenTopography for the selected area.\nSet an OpenTopography API key in Settings first. With SDK GeoConvert, run mesh_conv.bat afterwards. With the built-in converter, use Run Built-in converter and Install Data.");
-            actionsTip.SetToolTip(this.runBuiltInElevationConverterCheckBox, "Built-in converter only. Loads the saved GeoTIFF, writes .tth files to geoconvert-tth, and copies them into the working scenery elevation folder.\nAvailable for Grid Square Size 7 to 11. Independent of Download Elevation Data, so a GeoTIFF edited in QGIS can be converted again.");
+            actionsTip.SetToolTip(this.runBuiltInElevationConverterCheckBox, "Built-in converter only. Loads the saved GeoTIFF, writes .tth files to geoconvert-tth, and copies them into the elevation folder of the selected convert target.\nAerofly FS4 installs into the FS4 scenery folder. FSG Android installs into fsg_scenery_<name>\\fsg_scenery_<name>_fsg\\scenery\\elevation\\<source>\\. FS4 and FSG (Android) installs both.\nAvailable for Grid Square Size 7 to 11. Independent of Download Elevation Data, so a GeoTIFF edited in QGIS can be converted again.");
             actionsTip.SetToolTip(this.waterMaskingCheckBox, "Applies extra coastline/water masking from Carto Basemaps (OpenStreetMap).\nTurn this on in Settings (Carto API key + enhanced water masking) before it appears here.");
             actionsTip.SetToolTip(this.allowShiftCorrectionCheckBox, "Optional north-south pixel shift applied when GeoConvert runs, for stitched images that sit slightly off the grid.\nEnable the feature in Settings (GeoConvert tab), then set the offset here if a tile is misaligned.");
             actionsTip.SetToolTip(this.shiftCorrectionLevel, "North-south shift in GeoConvert levels (negative = south, positive = north).\nOnly used when Shift Correction is enabled.");
@@ -431,6 +431,7 @@ namespace AeroScenery
 
             // Show Airports uses an optional OurAirports import. Do not contact fscloudport.com.
             this.UpdateShowAirportsToolbar();
+            this.UpdateBuiltInElevationUi();
             if (AeroSceneryManager.Instance.Settings.ShowAirports.GetValueOrDefault())
             {
                 this.fsCloudPortMarkerManager.UpdateFSCloudPortMarkers();
@@ -1152,6 +1153,7 @@ namespace AeroScenery
             {
                 this.downloadElevationDataCheckBox.Visible = false;
                 this.downloadElevationDataCheckBox.Checked = false;
+                this.runBuiltInElevationConverterCheckBox.Checked = false;
             }
             else
             {
@@ -1214,15 +1216,41 @@ namespace AeroScenery
             }
 
             var settings = AeroSceneryManager.Instance.Settings;
-            bool downloadVisible = this.downloadElevationDataCheckBox != null && this.downloadElevationDataCheckBox.Visible;
+            // Do not read downloadElevationDataCheckBox.Visible here. During startup the form
+            // is not shown yet, and WinForms then reports every child control as invisible.
+            bool downloadAvailable = !String.IsNullOrEmpty(settings.OpenTopographyApiKey);
             bool builtIn = settings.UseBuiltInTtcConverter.GetValueOrDefault(true);
-            bool show = downloadVisible && builtIn;
+            bool show = downloadAvailable && builtIn;
             this.runBuiltInElevationConverterCheckBox.Visible = show;
 
             bool customActions = settings.ActionSet == ActionSet.Custom && !this.ActionsRunning;
             bool supportedSize = DirectTthWriter.SupportsGridSquareLevel(this.afsGridSquareSelectionSize);
             bool supportedSelection = supportedSize && this.SelectedElevationSquaresSupportBuiltInConverter();
             this.runBuiltInElevationConverterCheckBox.Enabled = show && customActions && supportedSelection;
+
+            bool settingsChanged = false;
+
+            // Without an OpenTopography key both elevation options stay off in settings.xml.
+            // After the key is entered again, the checkboxes must be set manually.
+            if (!downloadAvailable)
+            {
+                if (this.downloadElevationDataCheckBox.Checked)
+                {
+                    this.downloadElevationDataCheckBox.Checked = false;
+                }
+                if (settings.DownloadElevationData.GetValueOrDefault(false))
+                {
+                    settings.DownloadElevationData = false;
+                    settingsChanged = true;
+                }
+                if (this.runBuiltInElevationConverterCheckBox.Checked
+                    || settings.RunBuiltInElevationConverter.GetValueOrDefault(false))
+                {
+                    this.runBuiltInElevationConverterCheckBox.Checked = false;
+                    settings.RunBuiltInElevationConverter = false;
+                    settingsChanged = true;
+                }
+            }
 
             // A size above 11, or SDK GeoConvert, clears the option so settings.xml matches the UI.
             if ((!builtIn || this.afsGridSquareSelectionSize > 11)
@@ -1231,6 +1259,11 @@ namespace AeroScenery
             {
                 this.runBuiltInElevationConverterCheckBox.Checked = false;
                 settings.RunBuiltInElevationConverter = false;
+                settingsChanged = true;
+            }
+
+            if (settingsChanged)
+            {
                 AeroSceneryManager.Instance.SaveSettings();
             }
         }

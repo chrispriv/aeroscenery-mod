@@ -215,40 +215,11 @@ namespace AeroScenery.AFS2
             sb.AppendLine("        <[list][region_list][] //Note: After the GeoConvert process, keep only the non-masked TTH files resp. delete all masked files for use with FS4");
             sb.AppendLine();
 
-            if (gridSpuareLevel <=8)
-            {
-                sb.AppendLine("            <[tmheightmap_region][element][0]    //Note: only Level 7 & 10 needed for FS2023 Mobile(Android)");
-                sb.AppendLine("                <[uint32]              [level]  [8]>");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
-                sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
-                sb.AppendLine("            >");
-                sb.AppendLine();
-            }
-            if (gridSpuareLevel <= 9) 
-            {
-                sb.AppendLine("            <[tmheightmap_region][element][1]");
-                sb.AppendLine("                <[uint32]              [level]  [9]>");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
-                sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
-                sb.AppendLine("            >");
-                sb.AppendLine();
-            }
-
-            if ((gridSpuareLevel <= 10) && (meshResolutionMeter <=50))
-            {
-                sb.AppendLine("            <[tmheightmap_region][element][2]");
-                sb.AppendLine("                <[uint32]              [level]  [10]>");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
-                sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
-                sb.AppendLine("            >");
-                sb.AppendLine();
-            }
+            // A 10 m mesh writes only compile level 11. Coarser meshes keep the
+            // previous multi-level GeoConvert list.
             if ((gridSpuareLevel <= 11) && (meshResolutionMeter <= 20))
             {
-                sb.AppendLine("            <[tmheightmap_region][element][3]");
+                sb.AppendLine("            <[tmheightmap_region][element][0]");
                 sb.AppendLine("                <[uint32]              [level]  [11]>");
                 sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
                 sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
@@ -256,15 +227,49 @@ namespace AeroScenery.AFS2
                 sb.AppendLine("            >");
                 sb.AppendLine();
             }
-            else if (gridSpuareLevel >= 12)
+            else
             {
-                sb.AppendLine("            <[tmheightmap_region][element][3]    //WARNING: Selected Grid Square Level to small for compile (masking not supportet by FS4)");
-                sb.AppendLine("                <[uint32]              [level]  [10]>");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
-                sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
-                sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
-                sb.AppendLine("            >");
-                sb.AppendLine();
+                if (gridSpuareLevel <=8)
+                {
+                    sb.AppendLine("            <[tmheightmap_region][element][0]    //Note: only Level 7 & 10 needed for FS2023 Mobile(Android)");
+                    sb.AppendLine("                <[uint32]              [level]  [8]>");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
+                    sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
+                    sb.AppendLine("            >");
+                    sb.AppendLine();
+                }
+                if (gridSpuareLevel <= 9) 
+                {
+                    sb.AppendLine("            <[tmheightmap_region][element][1]");
+                    sb.AppendLine("                <[uint32]              [level]  [9]>");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
+                    sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
+                    sb.AppendLine("            >");
+                    sb.AppendLine();
+                }
+
+                if ((gridSpuareLevel <= 10) && (meshResolutionMeter <=50))
+                {
+                    sb.AppendLine("            <[tmheightmap_region][element][2]");
+                    sb.AppendLine("                <[uint32]              [level]  [10]>");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
+                    sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
+                    sb.AppendLine("            >");
+                    sb.AppendLine();
+                }
+                else if (gridSpuareLevel >= 12)
+                {
+                    sb.AppendLine("            <[tmheightmap_region][element][3]    //WARNING: Selected Grid Square Level to small for compile (masking not supportet by FS4)");
+                    sb.AppendLine("                <[uint32]              [level]  [10]>");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_min]   [{westLng} {southLat}]>// [<West> <Süd>]");
+                    sb.AppendLine($"                <[vector2_float64]     [lonlat_max]   [{eastLng} {northLat}]>// [<Ost> <Nord>]");
+                    sb.AppendLine("                <[bool]                [write_images_with_mask][false]>");
+                    sb.AppendLine("            >");
+                    sb.AppendLine();
+                }
             }
 
             sb.AppendLine("        >");

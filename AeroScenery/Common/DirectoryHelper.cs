@@ -122,6 +122,45 @@ namespace AeroScenery.Common
                 + Path.DirectorySeparatorChar;
         }
 
+        /// <summary>
+        /// Elevation install folder for FSG Android, kept apart from the image package:
+        /// {FsgWorkingDirectory}\fsg_scenery_{name}\fsg_scenery_{name}_fsg\scenery\elevation\{source}\
+        /// The user later zips the _fsg folder and renames it to .tme.
+        /// </summary>
+        public static string FindFsgElevationInstallDirectory(Settings settings, string sourceAbbreviation, bool createDirectories = true)
+        {
+            if (String.IsNullOrWhiteSpace(settings.FsgWorkingDirectory) || String.IsNullOrEmpty(sourceAbbreviation))
+            {
+                return null;
+            }
+
+            string root = settings.FsgWorkingDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string sceneryName = GetWorkingSceneryName(settings);
+            string elevationDirectory = Path.Combine(
+                root,
+                "fsg_scenery_" + sceneryName,
+                "fsg_scenery_" + sceneryName + "_fsg",
+                "scenery",
+                "elevation",
+                sourceAbbreviation.ToLowerInvariant());
+
+            if (!Directory.Exists(root))
+            {
+                if (!createDirectories)
+                {
+                    return null;
+                }
+                Directory.CreateDirectory(root);
+            }
+
+            if (createDirectories)
+            {
+                Directory.CreateDirectory(elevationDirectory);
+            }
+
+            return elevationDirectory;
+        }
+
         /// <summary>Same as <see cref="GetFsgSceneryCopyDirectoryPath"/>, optionally creating the folders.</summary>
         public static string FindFsgSceneryCopyDirectory(Settings settings, bool createDirectories = true)
         {

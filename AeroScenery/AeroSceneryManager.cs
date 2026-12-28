@@ -804,6 +804,7 @@ namespace AeroScenery
                     int elevationGridLevel = Convert.ToInt32(afs2GridSquare.Name.Split('_')[1]);
                     bool convertElevation = UseBuiltInTtcConverter
                         && this.settings.RunBuiltInElevationConverter.GetValueOrDefault(false)
+                        && !String.IsNullOrEmpty(this.settings.OpenTopographyApiKey)
                         && this.mainForm.ActionsRunning
                         && DirectTthWriter.SupportsGridSquareLevel(elevationGridLevel);
 
@@ -1483,21 +1484,54 @@ namespace AeroScenery
                         afs2GridSquare.NorthLatitude);
                 });
 
-                string installDirectory = DirectoryHelper.FindAFSElevationInstallDirectory(this.settings, elevationSource);
-                if (installDirectory == null)
+                int target = this.settings.BuiltInConvertTarget.GetValueOrDefault(0);
+                bool installFs4 = target != 1;
+                bool installFsg = target != 0;
+                var installDirectories = new List<string>();
+
+                if (installFs4)
                 {
-                    log.Error("Elevation install folder could not be created.");
+                    string fs4Directory = DirectoryHelper.FindAFSElevationInstallDirectory(this.settings, elevationSource);
+                    if (fs4Directory == null)
+                    {
+                        log.Error("FS4 elevation install folder could not be created.");
+                    }
+                    else
+                    {
+                        installDirectories.Add(fs4Directory);
+                    }
+                }
+
+                if (installFsg)
+                {
+                    string fsgDirectory = DirectoryHelper.FindFsgElevationInstallDirectory(this.settings, elevationSource);
+                    if (fsgDirectory == null)
+                    {
+                        log.Error("FSG elevation install folder could not be created. Set the FSG Working Folder in Settings.");
+                    }
+                    else
+                    {
+                        installDirectories.Add(fsgDirectory);
+                    }
+                }
+
+                if (installDirectories.Count == 0)
+                {
                     this.mainForm.UpdateChildTaskLabel("Elevation conversion finished, install folder missing");
                     return;
                 }
 
-                foreach (string sourcePath in written)
+                foreach (string installDirectory in installDirectories)
                 {
-                    string destinationPath = Path.Combine(installDirectory, Path.GetFileName(sourcePath));
-                    File.Copy(sourcePath, destinationPath, true);
+                    foreach (string sourcePath in written)
+                    {
+                        string destinationPath = Path.Combine(installDirectory, Path.GetFileName(sourcePath));
+                        File.Copy(sourcePath, destinationPath, true);
+                    }
+
+                    log.InfoFormat("Wrote and installed {0} elevation tiles for {1} into {2}", written.Count, afs2GridSquare.Name, installDirectory);
                 }
 
-                log.InfoFormat("Wrote and installed {0} elevation tiles for {1} into {2}", written.Count, afs2GridSquare.Name, installDirectory);
                 this.mainForm.UpdateChildTaskLabel("Elevation conversion and install completed");
             }
             catch (Exception ex)

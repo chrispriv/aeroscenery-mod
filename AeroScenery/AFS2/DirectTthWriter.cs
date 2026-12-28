@@ -32,25 +32,27 @@ namespace AeroScenery.AFS2
         private const int CompressSuccess = 3;
 
         /// <summary>
-        /// Grid sizes 7 to 10 write level 10, and level 11 as well when the source
-        /// is 20 m or finer. Grid size 11 writes level 11 even from a 30 m source,
-        /// so a level-11 FS4 area can still be overridden.
+        /// A 10 m mesh writes only compile level 11. A coarser mesh writes level 10
+        /// for grid sizes 7 to 10. Grid size 11 writes level 11 even from a 30 m source,
+        /// so a level-11 FS4 area can still be overridden. Never two levels at once.
         /// </summary>
         public static List<int> LevelsFor(int gridSquareLevel, int meshResolutionMeters)
         {
             var levels = new List<int>();
-            if (gridSquareLevel >= 7 && gridSquareLevel <= 10)
+            if (gridSquareLevel < 7 || gridSquareLevel > 11)
             {
-                levels.Add(10);
-                if (meshResolutionMeters <= 20)
-                {
-                    levels.Add(11);
-                }
+                return levels;
             }
-            else if (gridSquareLevel == 11)
+
+            if (meshResolutionMeters <= 20 || gridSquareLevel == 11)
             {
                 levels.Add(11);
             }
+            else
+            {
+                levels.Add(10);
+            }
+
             return levels;
         }
 

@@ -197,6 +197,11 @@ namespace AeroScenery.UI
 
             settings.OpenTopographyApiKey = this.openTopographyAPITextBox.Text.Trim();
             settings.OpenTopographyDataSet = this.openTopographyDataSetTextBox.Text;
+            if (String.IsNullOrEmpty(settings.OpenTopographyApiKey))
+            {
+                settings.DownloadElevationData = false;
+                settings.RunBuiltInElevationConverter = false;
+            }
             settings.HereWeGoApiKey = this.herewegoKeyTextBox.Text.Trim();
             settings.CartoDBApiKey = this.cartodbKeyTextBox.Text.Trim();
 
