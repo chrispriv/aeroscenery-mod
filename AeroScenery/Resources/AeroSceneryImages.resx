@@ -142,6 +142,12 @@
   <data name="us_flag" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>us.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="airport_icon_grey" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>airport_icon_grey.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="poi_icon_grey" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>poi_icon_grey.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="world_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>world_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>

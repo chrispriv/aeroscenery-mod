@@ -143,6 +143,26 @@ namespace AeroScenery.Resources {
         /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap airport_icon_grey {
+            get {
+                object obj = ResourceManager.GetObject("airport_icon_grey", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap poi_icon_grey {
+            get {
+                object obj = ResourceManager.GetObject("poi_icon_grey", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap world_icon {
             get {
                 object obj = ResourceManager.GetObject("world_icon", resourceCulture);

@@ -321,7 +321,7 @@ namespace AeroScenery
             this.showStreamedCoverageToolstripButton.Name = "showStreamedCoverageToolstripButton";
             this.showStreamedCoverageToolstripButton.Size = new System.Drawing.Size(128, 29);
             this.showStreamedCoverageToolstripButton.Text = "Show Global Data";
-            this.showStreamedCoverageToolstripButton.ToolTipText = "Show streamed Aerofly global scenery tiles from the sd cache";
+            this.showStreamedCoverageToolstripButton.ToolTipText = "Show streamed and installed Aerofly scenery, POI groups and included airports";
             this.showStreamedCoverageToolstripButton.Click += new System.EventHandler(this.showStreamedCoverageToolstripButton_Click);
             // 
             // mapTypeToolStripDropDown

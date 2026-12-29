@@ -426,6 +426,42 @@ namespace AeroScenery.Data
             }
         }
 
+        /// <summary>
+        /// Looks up OurAirports rows by Ident or GpsCode. Keys are uppercase.
+        /// </summary>
+        public Dictionary<string, OurAirport> GetOurAirportLookup()
+        {
+            var lookup = new Dictionary<string, OurAirport>(StringComparer.OrdinalIgnoreCase);
+            if (!this.OurAirportsTableExists())
+            {
+                return lookup;
+            }
+
+            using (var con = DbConnection())
+            {
+                con.Open();
+                var rows = con.Query<OurAirport>(
+                    "SELECT Ident, Type, Name, Latitude, Longitude, ElevationFt, GpsCode, Url FROM OurAirports;");
+                foreach (OurAirport airport in rows)
+                {
+                    AddLookup(lookup, airport.Ident, airport);
+                    AddLookup(lookup, airport.GpsCode, airport);
+                }
+            }
+
+            return lookup;
+        }
+
+        private static void AddLookup(Dictionary<string, OurAirport> lookup, string code, OurAirport airport)
+        {
+            if (String.IsNullOrEmpty(code) || lookup.ContainsKey(code))
+            {
+                return;
+            }
+
+            lookup.Add(code, airport);
+        }
+
         public IList<OurAirport> GetOurAirportsInBounds(double west, double east, double south, double north, string[] types, int limit)
         {
             if (types == null || types.Length == 0 || !this.OurAirportsTableExists())

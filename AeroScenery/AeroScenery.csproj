@@ -213,6 +213,8 @@
     <Compile Include="AFS2\TtcConverterManager.cs" />
     <Compile Include="AFS2\TtcFile.cs" />
     <Compile Include="AFS2\TtcMipChain.cs" />
+    <Compile Include="AFS2\Fs4IncludedAirports.cs" />
+    <Compile Include="AFS2\Fs4PoiGroups.cs" />
     <Compile Include="AFS2\StreamedTtcCoverage.cs" />
     <Compile Include="AFS2\TtcTileName.cs" />
     <Compile Include="AFS2\TtcTileWriter.cs" />
@@ -365,6 +367,8 @@
       <DependentUpon>FSCloudPortAirportPopup.cs</DependentUpon>
     </Compile>
     <Compile Include="UI\FSCloudPortMarkerManager.cs" />
+    <Compile Include="UI\Fs4AirportMarkerManager.cs" />
+    <Compile Include="UI\PoiMarkerManager.cs" />
     <Compile Include="UI\GetAeroflySDKForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -538,6 +542,8 @@
     <None Include="Resources\US.bmp" />
     <None Include="Resources\se.png" />
     <None Include="Resources\us.png" />
+    <None Include="Resources\airport_icon_grey.png" />
+    <None Include="Resources\poi_icon_grey.png" />
     <None Include="Resources\world_icon.png" />
     <None Include="Resources\world_map.png" />
     <None Include="Resources\socklight.png" />

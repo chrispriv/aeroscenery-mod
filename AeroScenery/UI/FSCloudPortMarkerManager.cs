@@ -103,6 +103,8 @@ namespace AeroScenery.UI
                 {
                     var point = new PointLatLng(airport.Latitude, airport.Longitude);
                     var marker = new GMarkerGoogle(point, new Bitmap(Properties.Resources.windsock));
+                    // The windsock pole is at the left edge. Shift right by half the image so the pole sits on the coordinate.
+                    marker.Offset = new Point(marker.Offset.X + marker.Size.Width / 2, marker.Offset.Y);
                     marker.Tag = airport.ICAO;
                     airportMarkers.Markers.Add(marker);
                 }

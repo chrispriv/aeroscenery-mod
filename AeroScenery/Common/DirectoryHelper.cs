@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System;
 using System.IO;
 
@@ -53,6 +54,141 @@ namespace AeroScenery.Common
             }
 
             return documentsFallback;
+        }
+
+        /// <summary>
+        /// Streamed Aerofly airports live beside the streamed images:
+        /// {FS4 user folder}\sd\scenery\airports
+        /// </summary>
+        public static string FindFs4StreamedAirportsDirectory(Settings settings)
+        {
+            string imagesDirectory = FindFs4StreamedImagesDirectory(settings);
+            if (String.IsNullOrEmpty(imagesDirectory))
+            {
+                return null;
+            }
+
+            string sceneryDirectory = Directory.GetParent(
+                imagesDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)).FullName;
+            return Path.Combine(sceneryDirectory, "airports");
+        }
+
+        /// <summary>
+        /// Steam install folder of Aerofly FS 4, read from HKCU\Software\IPACS\Aerofly FS 4.
+        /// Returns null when FS4 is not installed or the recorded path is missing.
+        /// </summary>
+        public static string FindFs4InstallDirectory()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\IPACS\Aerofly FS 4", false))
+                {
+                    if (key == null)
+                    {
+                        return null;
+                    }
+
+                    string installPath = key.GetValue("installpath") as string;
+                    if (String.IsNullOrEmpty(installPath))
+                    {
+                        installPath = key.GetValue(null) as string;
+                    }
+
+                    if (String.IsNullOrEmpty(installPath))
+                    {
+                        string exePath = key.GetValue("exepath") as string;
+                        if (!String.IsNullOrEmpty(exePath))
+                        {
+                            string exeDirectory = Path.GetDirectoryName(exePath);
+                            if (!String.IsNullOrEmpty(exeDirectory))
+                            {
+                                DirectoryInfo parent = Directory.GetParent(exeDirectory);
+                                if (parent != null)
+                                {
+                                    installPath = parent.FullName;
+                                }
+                            }
+                        }
+                    }
+
+                    if (!String.IsNullOrEmpty(installPath) && Directory.Exists(installPath))
+                    {
+                        return installPath;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Default and DLC image tiles shipped with the FS4 install:
+        /// {install}\scenery\images\
+        /// Returns null when the registry entry or folder is missing.
+        /// </summary>
+        public static string FindFs4InstallImagesDirectory()
+        {
+            string installDirectory = FindFs4InstallDirectory();
+            if (String.IsNullOrEmpty(installDirectory))
+            {
+                return null;
+            }
+
+            string imagesDirectory = Path.Combine(installDirectory, "scenery", "images");
+            if (!Directory.Exists(imagesDirectory))
+            {
+                return null;
+            }
+
+            return imagesDirectory;
+        }
+
+        /// <summary>
+        /// POI groups shipped with the FS4 install:
+        /// {install}\scenery\poi\
+        /// Returns null when the registry entry or folder is missing.
+        /// </summary>
+        public static string FindFs4InstallPoiDirectory()
+        {
+            string installDirectory = FindFs4InstallDirectory();
+            if (String.IsNullOrEmpty(installDirectory))
+            {
+                return null;
+            }
+
+            string poiDirectory = Path.Combine(installDirectory, "scenery", "poi");
+            if (!Directory.Exists(poiDirectory))
+            {
+                return null;
+            }
+
+            return poiDirectory;
+        }
+
+        /// <summary>
+        /// Airports shipped with the FS4 install:
+        /// {install}\scenery\airports\
+        /// Returns null when the registry entry or folder is missing.
+        /// </summary>
+        public static string FindFs4InstallAirportsDirectory()
+        {
+            string installDirectory = FindFs4InstallDirectory();
+            if (String.IsNullOrEmpty(installDirectory))
+            {
+                return null;
+            }
+
+            string airportsDirectory = Path.Combine(installDirectory, "scenery", "airports");
+            if (!Directory.Exists(airportsDirectory))
+            {
+                return null;
+            }
+
+            return airportsDirectory;
         }
 
         /// <summary>

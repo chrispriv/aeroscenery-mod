@@ -23,7 +23,7 @@ namespace AeroScenery.AFS2
     }
 
     /// <summary>
-    /// Reads streamed map_##_####_####.ttc names from the Aerofly sd image cache.
+    /// Reads map_##_####_####.ttc names from the Aerofly sd cache or the FS4 install images.
     /// The file contents are not opened; the name already carries level and position.
     /// </summary>
     public static class StreamedTtcCoverage
@@ -33,13 +33,22 @@ namespace AeroScenery.AFS2
 
         public static List<StreamedTtcTile> Scan(string imagesDirectory)
         {
+            return Scan(imagesDirectory, false);
+        }
+
+        public static List<StreamedTtcTile> Scan(string imagesDirectory, bool recursive)
+        {
             var tiles = new List<StreamedTtcTile>();
             if (String.IsNullOrEmpty(imagesDirectory) || !Directory.Exists(imagesDirectory))
             {
                 return tiles;
             }
 
-            foreach (string path in Directory.EnumerateFiles(imagesDirectory, "map_*.ttc"))
+            SearchOption searchOption = recursive
+                ? SearchOption.AllDirectories
+                : SearchOption.TopDirectoryOnly;
+
+            foreach (string path in Directory.EnumerateFiles(imagesDirectory, "map_*.ttc", searchOption))
             {
                 string fileName = Path.GetFileName(path);
                 int level;
@@ -61,6 +70,37 @@ namespace AeroScenery.AFS2
 
             tiles.Sort(CompareTiles);
             return tiles;
+        }
+
+        /// <summary>
+        /// Combines streamed and install tiles. The same tile name is kept once.
+        /// </summary>
+        public static List<StreamedTtcTile> Merge(IList<StreamedTtcTile> first, IList<StreamedTtcTile> second)
+        {
+            var tiles = new List<StreamedTtcTile>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            AddUnique(tiles, seen, first);
+            AddUnique(tiles, seen, second);
+            tiles.Sort(CompareTiles);
+            return tiles;
+        }
+
+        private static void AddUnique(List<StreamedTtcTile> tiles, HashSet<string> seen, IList<StreamedTtcTile> source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            foreach (StreamedTtcTile tile in source)
+            {
+                if (tile == null || String.IsNullOrEmpty(tile.Name) || !seen.Add(tile.Name))
+                {
+                    continue;
+                }
+
+                tiles.Add(tile);
+            }
         }
 
         public static StreamedTtcTile CreateTile(string name, int level, int tileX, int tileY)

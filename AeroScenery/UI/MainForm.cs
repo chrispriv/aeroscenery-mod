@@ -60,6 +60,10 @@ namespace AeroScenery
         // Airport related
         private FSCloudPortService fsCloudPortService;
         private FSCloudPortMarkerManager fsCloudPortMarkerManager;
+        private PoiMarkerManager poiMarkerManager;
+        private bool poiGroupsVisible;
+        private Fs4AirportMarkerManager fs4AirportMarkerManager;
+        private bool fs4AirportsVisible;
 
         private SceneryInstaller sceneryInstaller;
         private FileManager fileManager;
@@ -158,6 +162,8 @@ namespace AeroScenery
             this.gridSquareMapper = new GridSquareMapper();
             this.gMapControlManager = new GMapControlManager();
             this.fsCloudPortMarkerManager = new FSCloudPortMarkerManager();
+            this.poiMarkerManager = new PoiMarkerManager();
+            this.fs4AirportMarkerManager = new Fs4AirportMarkerManager();
             this.fsCloudPortService = new FSCloudPortService();
             this.sceneryInstaller = new SceneryInstaller();
             this.fileManager = new FileManager();
@@ -228,6 +234,8 @@ namespace AeroScenery
 
             this.gMapControlManager.GMapControl = this.mainMap;
             this.fsCloudPortMarkerManager.GMapControl = this.mainMap;
+            this.poiMarkerManager.GMapControl = this.mainMap;
+            this.fs4AirportMarkerManager.GMapControl = this.mainMap;
 
             this.shownSelectionSizeChangeInfo = true;
 
@@ -417,6 +425,8 @@ namespace AeroScenery
             this.fsCloudPortMarkerManager.LoadRunwaysForAirport = this.LoadOurRunwaysForAirport;
             this.UpdateShowAirportsToolbar();
             this.HideStreamedCoverage();
+            this.HidePoiGroups();
+            this.HideFs4Airports();
 
             this.LoadDownloadedGridSquares();
 
@@ -1498,6 +1508,12 @@ namespace AeroScenery
             else
             {
                 this.showAirportsToolstripButton.Text = "Show Airports";
+            }
+
+            if (this.streamedCoverageVisible)
+            {
+                this.ShowFs4Airports();
+                this.KeepStreamedCoverageOnTop();
             }
         }
 
@@ -2674,6 +2690,16 @@ namespace AeroScenery
             {
                 this.fsCloudPortMarkerManager.UpdateFSCloudPortMarkers();
             }
+
+            if (this.poiGroupsVisible)
+            {
+                this.poiMarkerManager.UpdateForZoom(this.mainMap.Zoom);
+            }
+
+            if (this.fs4AirportsVisible)
+            {
+                this.fs4AirportMarkerManager.UpdateForZoom(this.mainMap.Zoom);
+            }
         }
 
         private void MainMap_OnMapDrag()
@@ -2727,11 +2753,25 @@ namespace AeroScenery
 
         private void ShowStreamedCoverage()
         {
-            string imagesDirectory = DirectoryHelper.FindFs4StreamedImagesDirectory(AeroSceneryManager.Instance.Settings);
-            if (String.IsNullOrEmpty(imagesDirectory) || !Directory.Exists(imagesDirectory))
+            string streamedDirectory = DirectoryHelper.FindFs4StreamedImagesDirectory(AeroSceneryManager.Instance.Settings);
+            string installDirectory = DirectoryHelper.FindFs4InstallImagesDirectory();
+            bool streamedExists = !String.IsNullOrEmpty(streamedDirectory) && Directory.Exists(streamedDirectory);
+            bool installExists = !String.IsNullOrEmpty(installDirectory) && Directory.Exists(installDirectory);
+
+            if (!streamedExists && !installExists)
             {
+                string message = "The global scenery folder was not found:\n" + streamedDirectory;
+                if (String.IsNullOrEmpty(installDirectory))
+                {
+                    message += "\n\nThe Aerofly FS 4 install folder was not found in the registry.";
+                }
+                else
+                {
+                    message += "\n\nThe install image folder was not found:\n" + installDirectory;
+                }
+
                 MessageBox.Show(
-                    "The global scenery folder was not found:\n" + imagesDirectory,
+                    message,
                     "AeroScenery",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -2739,16 +2779,23 @@ namespace AeroScenery
                 return;
             }
 
-            List<StreamedTtcTile> tiles;
+            List<StreamedTtcTile> streamedTiles;
+            List<StreamedTtcTile> installTiles;
             try
             {
-                tiles = StreamedTtcCoverage.Scan(imagesDirectory);
+                streamedTiles = streamedExists
+                    ? StreamedTtcCoverage.Scan(streamedDirectory)
+                    : new List<StreamedTtcTile>();
+                // Install tiles live in subfolders such as us. World tiles stay below level 9.
+                installTiles = installExists
+                    ? StreamedTtcCoverage.Scan(installDirectory, true)
+                    : new List<StreamedTtcTile>();
             }
             catch (Exception ex)
             {
                 log.Error("Failed to scan global scenery image tiles", ex);
                 MessageBox.Show(
-                    "The global scenery folder could not be scanned:\n" + imagesDirectory,
+                    "The global scenery folders could not be scanned.",
                     "AeroScenery",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -2756,10 +2803,12 @@ namespace AeroScenery
                 return;
             }
 
+            List<StreamedTtcTile> tiles = StreamedTtcCoverage.Merge(streamedTiles, installTiles);
             if (tiles.Count == 0)
             {
+                string scanned = streamedExists ? streamedDirectory : installDirectory;
                 MessageBox.Show(
-                    "No global scenery image tiles of levels 9 to 14 were found in:\n" + imagesDirectory,
+                    "No global scenery image tiles of levels 9 to 14 were found in:\n" + scanned,
                     "AeroScenery",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -2771,9 +2820,17 @@ namespace AeroScenery
             this.streamedCoverageOverlay = this.gMapControlManager.DrawStreamedCoverage(tiles);
             this.streamedCoverageVisible = true;
             this.showStreamedCoverageToolstripButton.Text = "Hide Global Data";
+            this.ShowPoiGroups();
+            this.ShowFs4Airports();
             this.KeepStreamedCoverageOnTop();
 
-            log.InfoFormat("Global data: {0} tiles from {1}", tiles.Count, imagesDirectory);
+            log.InfoFormat(
+                "Global data: {0} tiles ({1} streamed from {2}, {3} install from {4})",
+                tiles.Count,
+                streamedTiles.Count,
+                streamedExists ? streamedDirectory : "none",
+                installTiles.Count,
+                installExists ? installDirectory : "none");
         }
 
         private void HideStreamedCoverage()
@@ -2781,24 +2838,146 @@ namespace AeroScenery
             this.RemoveMapOverlay(this.streamedCoverageOverlay);
             this.streamedCoverageOverlay = null;
             this.streamedCoverageVisible = false;
+            this.HidePoiGroups();
+            this.HideFs4Airports();
             if (this.showStreamedCoverageToolstripButton != null)
             {
                 this.showStreamedCoverageToolstripButton.Text = "Show Global Data";
             }
         }
 
-        /// <summary>
-        /// New tile overlays are appended and would otherwise cover the streamed coverage.
-        /// Airport, aircraft and trace overlays stay above the coverage.
-        /// </summary>
-        private void KeepStreamedCoverageOnTop()
+        private void ShowPoiGroups()
         {
-            if (!this.streamedCoverageVisible || this.streamedCoverageOverlay == null)
+            string poiDirectory = DirectoryHelper.FindFs4InstallPoiDirectory();
+            if (String.IsNullOrEmpty(poiDirectory) || !Directory.Exists(poiDirectory))
             {
+                this.HidePoiGroups();
                 return;
             }
 
-            this.BringOverlayToFront(this.streamedCoverageOverlay);
+            List<Fs4PoiGroup> groups;
+            try
+            {
+                groups = Fs4PoiGroups.Scan(poiDirectory);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to scan POI groups", ex);
+                this.HidePoiGroups();
+                return;
+            }
+
+            if (groups.Count == 0)
+            {
+                this.HidePoiGroups();
+                return;
+            }
+
+            this.poiMarkerManager.Show(groups, this.mainMap.Zoom);
+            this.poiGroupsVisible = true;
+            log.InfoFormat("POI groups: {0} from {1}", groups.Count, poiDirectory);
+        }
+
+        private void HidePoiGroups()
+        {
+            if (this.poiMarkerManager != null)
+            {
+                this.poiMarkerManager.Hide();
+            }
+
+            this.poiGroupsVisible = false;
+        }
+
+        private void ShowFs4Airports()
+        {
+            var repo = this.dataRepository as SqlLiteDataRepository;
+            if (repo == null || repo.GetOurAirportCount() <= 0)
+            {
+                this.HideFs4Airports();
+                return;
+            }
+
+            string streamedDirectory = DirectoryHelper.FindFs4StreamedAirportsDirectory(AeroSceneryManager.Instance.Settings);
+            string installDirectory = DirectoryHelper.FindFs4InstallAirportsDirectory();
+
+            Dictionary<string, long> airportSizes;
+            try
+            {
+                airportSizes = Fs4IncludedAirports.Scan(streamedDirectory, installDirectory);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Failed to scan FS4 airports", ex);
+                this.HideFs4Airports();
+                return;
+            }
+
+            Dictionary<string, OurAirport> lookup = repo.GetOurAirportLookup();
+            var airports = new List<Fs4AirportMarker>();
+            foreach (KeyValuePair<string, long> entry in airportSizes)
+            {
+                string code = entry.Key;
+                OurAirport airport;
+                if (!lookup.TryGetValue(code, out airport) || airport == null)
+                {
+                    continue;
+                }
+
+                airports.Add(new Fs4AirportMarker
+                {
+                    Code = code,
+                    Name = String.IsNullOrEmpty(airport.Name) || airport.Name.Equals(code, StringComparison.OrdinalIgnoreCase)
+                        ? code
+                        : airport.Name + " (" + code + ")",
+                    Type = airport.Type,
+                    SizeBytes = entry.Value,
+                    Latitude = airport.Latitude,
+                    Longitude = airport.Longitude
+                });
+            }
+
+            if (airports.Count == 0)
+            {
+                this.HideFs4Airports();
+                return;
+            }
+
+            this.fs4AirportMarkerManager.Show(airports, this.mainMap.Zoom);
+            this.fs4AirportsVisible = true;
+            log.InfoFormat("FS4 airports: {0} shown from {1} codes", airports.Count, airportSizes.Count);
+        }
+
+        private void HideFs4Airports()
+        {
+            if (this.fs4AirportMarkerManager != null)
+            {
+                this.fs4AirportMarkerManager.Hide();
+            }
+
+            this.fs4AirportsVisible = false;
+        }
+
+        /// <summary>
+        /// New tile overlays are appended and would otherwise cover the streamed coverage.
+        /// POI, airport, aircraft and trace overlays stay above the coverage.
+        /// </summary>
+        private void KeepStreamedCoverageOnTop()
+        {
+            if (this.streamedCoverageVisible && this.streamedCoverageOverlay != null)
+            {
+                this.BringOverlayToFront(this.streamedCoverageOverlay);
+            }
+
+            if (this.poiMarkerManager != null)
+            {
+                this.poiMarkerManager.BringToFront();
+            }
+
+            if (this.fs4AirportMarkerManager != null)
+            {
+                this.fs4AirportMarkerManager.BringToFront();
+            }
+
             this.fsCloudPortMarkerManager.BringAirportMarkersToFront();
             this.BringOverlayToFront(this.airplaneMarkers);
             this.BringOverlayToFront(this.traceOverlay);
