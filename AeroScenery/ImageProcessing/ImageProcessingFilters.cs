@@ -1,5 +1,6 @@
 ﻿using AForge;
 using AForge.Imaging.Filters;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -10,13 +11,41 @@ namespace AeroScenery.ImageProcessing
         public void ApplyFilters(ImageProcessingSettings imageProcessingSettings, Bitmap bitmap)
         {
             var filters = this.GetFilterList(imageProcessingSettings);
+            this.ApplyFilterList(filters, bitmap);
+        }
 
-            foreach (IInPlaceFilter filter in filters)
+        /// <summary>
+        /// Preview chain: brightness, contrast, saturation and RGB, then snow cover, then sharpness and the remaining grade.
+        /// Stitching still uses ApplyFilters until that step is enabled.
+        /// </summary>
+        public void ApplyPreviewFilters(ImageProcessingSettings imageProcessingSettings, Bitmap bitmap)
+        {
+            this.ApplyFilterList(this.GetBaseFilterList(imageProcessingSettings), bitmap);
+
+            double snow = imageProcessingSettings.SnowGroundCover.GetValueOrDefault(0);
+            if (snow > 0)
             {
-                lock (bitmap)
-                {
-                    filter.ApplyInPlace(bitmap);
-                }
+                this.ApplyOne(new SnowGroundCoverFilter((float)snow), bitmap);
+            }
+
+            this.ApplyFilterList(this.GetRemainingFilterList(imageProcessingSettings), bitmap);
+
+            double gamma = imageProcessingSettings.GammaAdjustment.GetValueOrDefault(1);
+            if (Math.Abs(gamma - 1.0) > 0.0001)
+            {
+                this.ApplyOne(new GammaCorrection32bppFilter(gamma), bitmap);
+            }
+
+            double bleach = imageProcessingSettings.BleachAdjustment.GetValueOrDefault(0);
+            if (bleach > 0)
+            {
+                this.ApplyOne(new BleachFilter((float)bleach), bitmap);
+            }
+
+            double vibrance = imageProcessingSettings.VibranceAdjustment.GetValueOrDefault(0);
+            if (Math.Abs(vibrance) > 0.0001)
+            {
+                this.ApplyOne(new VibranceFilter((float)vibrance), bitmap);
             }
         }
 
@@ -118,6 +147,81 @@ namespace AeroScenery.ImageProcessing
 
 
             return filterList;
+        }
+
+        private IList<IFilter> GetBaseFilterList(ImageProcessingSettings imageProcessingSettings)
+        {
+            var filterList = new List<IFilter>();
+            this.AddBrightnessContrastSaturation(imageProcessingSettings, filterList);
+            this.AddRgb(imageProcessingSettings, filterList);
+            return filterList;
+        }
+
+        private IList<IFilter> GetRemainingFilterList(ImageProcessingSettings imageProcessingSettings)
+        {
+            var filterList = new List<IFilter>();
+            this.AddSharpness(imageProcessingSettings, filterList);
+            return filterList;
+        }
+
+        private void AddBrightnessContrastSaturation(ImageProcessingSettings imageProcessingSettings, IList<IFilter> filterList)
+        {
+            if (imageProcessingSettings.BrightnessAdjustment.GetValueOrDefault(0) != 0)
+            {
+                filterList.Add(new BrightnessCorrection(imageProcessingSettings.BrightnessAdjustment.Value));
+            }
+
+            if (imageProcessingSettings.ContrastAdjustment.GetValueOrDefault(0) != 0)
+            {
+                filterList.Add(new ContrastCorrection(imageProcessingSettings.ContrastAdjustment.Value));
+            }
+
+            if (imageProcessingSettings.SaturationAdjustment.GetValueOrDefault(0) != 0)
+            {
+                float adjustedValue = ((float)imageProcessingSettings.SaturationAdjustment.Value / 100) * 60;
+                float value = (float)adjustedValue / 100;
+                filterList.Add(new SaturationCorrection(value));
+            }
+        }
+
+        private void AddRgb(ImageProcessingSettings imageProcessingSettings, IList<IFilter> filterList)
+        {
+            IList<IFilter> fullList = this.GetFilterList(imageProcessingSettings);
+            foreach (IFilter filter in fullList)
+            {
+                if (filter is LevelsLinear)
+                {
+                    filterList.Add(filter);
+                }
+            }
+        }
+
+        private void AddSharpness(ImageProcessingSettings imageProcessingSettings, IList<IFilter> filterList)
+        {
+            IList<IFilter> fullList = this.GetFilterList(imageProcessingSettings);
+            foreach (IFilter filter in fullList)
+            {
+                if (filter is GaussianSharpen)
+                {
+                    filterList.Add(filter);
+                }
+            }
+        }
+
+        private void ApplyFilterList(IList<IFilter> filters, Bitmap bitmap)
+        {
+            foreach (IInPlaceFilter filter in filters)
+            {
+                this.ApplyOne(filter, bitmap);
+            }
+        }
+
+        private void ApplyOne(IInPlaceFilter filter, Bitmap bitmap)
+        {
+            lock (bitmap)
+            {
+                filter.ApplyInPlace(bitmap);
+            }
         }
     }
 }

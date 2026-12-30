@@ -194,6 +194,10 @@ namespace AeroScenery.Data
             log.Info(String.Format("RedAdjustment: {0}", settings.RedAdjustment));
             log.Info(String.Format("GreenAdjustment: {0}", settings.GreenAdjustment));
             log.Info(String.Format("BlueAdjustment: {0}", settings.BlueAdjustment));
+            log.Info(String.Format("GammaAdjustment: {0}", settings.GammaAdjustment));
+            log.Info(String.Format("BleachAdjustment: {0}", settings.BleachAdjustment));
+            log.Info(String.Format("VibranceAdjustment: {0}", settings.VibranceAdjustment));
+            log.Info(String.Format("SnowGroundCover: {0}", settings.SnowGroundCover));
             log.Info(String.Format("RemoveAlphaChannelAdjustment: {0}", settings.RemoveAlphaChannelAdjustment));
 
         }
@@ -400,24 +404,47 @@ namespace AeroScenery.Data
 
             if (settings.BrightnessAdjustment == null)
                 settings.BrightnessAdjustment = 0;
+            settings.BrightnessAdjustment = Clamp(settings.BrightnessAdjustment.Value, -50, 50);
 
             if (settings.ContrastAdjustment == null)
                 settings.ContrastAdjustment = 0;
+            settings.ContrastAdjustment = Clamp(settings.ContrastAdjustment.Value, -50, 50);
 
             if (settings.SaturationAdjustment == null)
                 settings.SaturationAdjustment = 0;
+            settings.SaturationAdjustment = Clamp(settings.SaturationAdjustment.Value, -50, 50);
 
             if (settings.SharpnessAdjustment == null)
                 settings.SharpnessAdjustment = 0;
+            settings.SharpnessAdjustment = Clamp(settings.SharpnessAdjustment.Value, 0, 5);
 
             if (settings.RedAdjustment == null)
                 settings.RedAdjustment = 0;
+            settings.RedAdjustment = Clamp(settings.RedAdjustment.Value, -20, 20);
 
             if (settings.GreenAdjustment == null)
                 settings.GreenAdjustment = 0;
+            settings.GreenAdjustment = Clamp(settings.GreenAdjustment.Value, -20, 20);
 
             if (settings.BlueAdjustment == null)
                 settings.BlueAdjustment = 0;
+            settings.BlueAdjustment = Clamp(settings.BlueAdjustment.Value, -20, 20);
+
+            if (settings.GammaAdjustment == null)
+                settings.GammaAdjustment = 1.0;
+            settings.GammaAdjustment = Clamp(settings.GammaAdjustment.Value, 0.5, 2.0);
+
+            if (settings.BleachAdjustment == null)
+                settings.BleachAdjustment = 0.0;
+            settings.BleachAdjustment = Clamp(settings.BleachAdjustment.Value, 0.0, 1.0);
+
+            if (settings.VibranceAdjustment == null)
+                settings.VibranceAdjustment = 0.0;
+            settings.VibranceAdjustment = Clamp(settings.VibranceAdjustment.Value, -1.0, 1.0);
+
+            if (settings.SnowGroundCover == null)
+                settings.SnowGroundCover = 0.0;
+            settings.SnowGroundCover = Clamp(settings.SnowGroundCover.Value, 0.0, 3.0);
 
             if (settings.RemoveAlphaChannelAdjustment == null)
                 settings.RemoveAlphaChannelAdjustment = false;
@@ -532,6 +559,36 @@ namespace AeroScenery.Data
 
                 this.SaveSettings(settings);
             }
+
+        private static int Clamp(int value, int min, int max)
+        {
+            if (value < min)
+            {
+                return min;
+            }
+
+            if (value > max)
+            {
+                return max;
+            }
+
+            return value;
+        }
+
+        private static double Clamp(double value, double min, double max)
+        {
+            if (value < min)
+            {
+                return min;
+            }
+
+            if (value > max)
+            {
+                return max;
+            }
+
+            return value;
+        }
 
     }
 }

@@ -141,6 +141,10 @@ namespace AeroScenery.Common
         public int? RedAdjustment { get; set; }
         public int? GreenAdjustment { get; set; }
         public int? BlueAdjustment { get; set; }
+        public double? GammaAdjustment { get; set; }
+        public double? BleachAdjustment { get; set; }
+        public double? VibranceAdjustment { get; set; }
+        public double? SnowGroundCover { get; set; }
 
         public bool? RemoveAlphaChannelAdjustment { get; set; }
 

@@ -299,6 +299,11 @@
     <Compile Include="ImageProcessing\WaterDistanceMatrixBuilder.cs" />
     <Compile Include="ImageProcessing\OsmFeatureDetector.cs" />
     <Compile Include="ImageProcessing\OsmFeatureMatrix.cs" />
+    <Compile Include="ImageProcessing\ArgbPixelFilter.cs" />
+    <Compile Include="ImageProcessing\GammaCorrection32bppFilter.cs" />
+    <Compile Include="ImageProcessing\BleachFilter.cs" />
+    <Compile Include="ImageProcessing\VibranceFilter.cs" />
+    <Compile Include="ImageProcessing\SnowGroundCoverFilter.cs" />
     <Compile Include="ImageProcessing\ImageProcessingFilters.cs" />
     <Compile Include="ImageProcessing\ImageProcessingSettings.cs" />
     <Compile Include="ImageProcessing\TileStitcher.cs" />

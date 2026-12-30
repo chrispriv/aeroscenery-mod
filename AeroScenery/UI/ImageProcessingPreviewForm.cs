@@ -67,16 +67,7 @@ Urban 2*/
             await Task.Run(() =>
             {
                 ImageProcessingFilters imageProcessingFilters = new ImageProcessingFilters();
-
-                var filters = imageProcessingFilters.GetFilterList(imageProcessingSettings);
-
-                foreach (IInPlaceFilter filter in filters)
-                {
-                    lock(tempBitmap)
-                    {
-                        filter.ApplyInPlace(tempBitmap);
-                    }
-                }
+                imageProcessingFilters.ApplyPreviewFilters(imageProcessingSettings, tempBitmap);
 
                 lock (this.previewPictureBox)
                 {

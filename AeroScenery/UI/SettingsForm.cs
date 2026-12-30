@@ -73,6 +73,10 @@ namespace AeroScenery.UI
             settingsExtraTip.IsBalloon = true;
             settingsExtraTip.InitialDelay = 500;
             settingsExtraTip.SetToolTip(this.label65, "Enables automatic water masking using Carto Basemaps to detect water (API key needed under Image Sources).\nThe Fade out and Replace 100% sliders (distance from the shoreline) can usually be left at the defaults 2 and 5.");
+            settingsExtraTip.SetToolTip(this.labelGamma, "Shader gamma. 1.0 is neutral. Higher values darken the midtones, lower values lighten them.");
+            settingsExtraTip.SetToolTip(this.labelBleach, "SweetFX bleach. 0.0 is off. Higher values lift contrast toward a bleached look.");
+            settingsExtraTip.SetToolTip(this.labelVibrance, "Raises pale colors and barely moves colors that are already strong. Negative values mute the pale colors first. 0.0 is off.");
+            settingsExtraTip.SetToolTip(this.labelSnowCover, "Covers forest green, meadow green, and brown fields with snow. 0.0 is off. 1.0 keeps some ground texture. 2.0 covers further, 3.0 is the strongest cover.");
             settingsExtraTip.SetToolTip(this.cartodbKeyTextBox, "Carto Basemaps API key used for enhanced water masking.\nUse the 'Get a Carto Basemaps API Key' link if you do not have one.");
             settingsExtraTip.SetToolTip(this.label54, "Shows 'Download OSM Data' under Actions on the main window and downloads .osm data directly from OpenStreetMap.");
             settingsExtraTip.SetToolTip(this.AllowShiftCorrectionEnabledCheckBox, "Shows Shift Correction on the main window so you can apply a north-south offset when GeoConvert runs.");
@@ -228,6 +232,10 @@ namespace AeroScenery.UI
             settings.RedAdjustment = this.imgProcRedSlider.Value;
             settings.GreenAdjustment = this.imgProcGreenSlider.Value;
             settings.BlueAdjustment = this.imgProcBlueSlider.Value;
+            settings.GammaAdjustment = this.TenthsToDouble(this.imgProcGammaSlider.Value);
+            settings.BleachAdjustment = this.TenthsToDouble(this.imgProcBleachSlider.Value);
+            settings.VibranceAdjustment = this.TenthsToDouble(this.imgProcVibranceSlider.Value);
+            settings.SnowGroundCover = this.TenthsToDouble(this.imgProcSnowCoverSlider.Value);
             settings.RemoveAlphaChannelAdjustment = this.imageRemoveAlphaChannelCheckBox.Checked;
 
             settings.WaterMaskingEnable = this.WaterMaskingEnabledCheckBox.Checked;
@@ -341,24 +349,17 @@ namespace AeroScenery.UI
             // Image processing
             this.imageProcessingEnabledCheckBox.Checked = settings.EnableImageProcessing.Value;
 
-            this.imgProcBrightnessSlider.Value = settings.BrightnessAdjustment.Value;
-            this.imgProcBrightnessTextBox.Text = settings.BrightnessAdjustment.Value.ToString();
-
-            this.imgProcContrastSlider.Value = settings.ContrastAdjustment.Value;
-            this.imgProcContrastTextBox.Text = settings.ContrastAdjustment.Value.ToString();
-
-            this.imgProcSaturationSlider.Value = settings.SaturationAdjustment.Value;
-            this.imgProcSaturationTextBox.Text = settings.SaturationAdjustment.Value.ToString();
-
-            this.imgProcSharpnessSlider.Value = settings.SharpnessAdjustment.Value;
-            this.imgProcSharpnessTextBox.Text = settings.SharpnessAdjustment.Value.ToString();
-
-            this.imgProcRedSlider.Value = settings.RedAdjustment.Value;
-            this.imgProcRedTextBox.Text = settings.RedAdjustment.Value.ToString();
-            this.imgProcGreenSlider.Value = settings.GreenAdjustment.Value;
-            this.imgProcGreenTextBox.Text = settings.GreenAdjustment.Value.ToString();
-            this.imgProcBlueSlider.Value = settings.BlueAdjustment.Value;
-            this.imgProcBlueTextBox.Text = settings.BlueAdjustment.Value.ToString();
+            this.SetIntegerSlider(this.imgProcBrightnessSlider, this.imgProcBrightnessTextBox, settings.BrightnessAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcContrastSlider, this.imgProcContrastTextBox, settings.ContrastAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcSaturationSlider, this.imgProcSaturationTextBox, settings.SaturationAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcSharpnessSlider, this.imgProcSharpnessTextBox, settings.SharpnessAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcRedSlider, this.imgProcRedTextBox, settings.RedAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcGreenSlider, this.imgProcGreenTextBox, settings.GreenAdjustment.Value);
+            this.SetIntegerSlider(this.imgProcBlueSlider, this.imgProcBlueTextBox, settings.BlueAdjustment.Value);
+            this.SetTenthsSlider(this.imgProcGammaSlider, this.imgProcGammaTextBox, settings.GammaAdjustment.GetValueOrDefault(1.0));
+            this.SetTenthsSlider(this.imgProcBleachSlider, this.imgProcBleachTextBox, settings.BleachAdjustment.GetValueOrDefault(0.0));
+            this.SetTenthsSlider(this.imgProcVibranceSlider, this.imgProcVibranceTextBox, settings.VibranceAdjustment.GetValueOrDefault(0.0));
+            this.SetTenthsSlider(this.imgProcSnowCoverSlider, this.imgProcSnowCoverTextBox, settings.SnowGroundCover.GetValueOrDefault(0.0));
 
             this.imageRemoveAlphaChannelCheckBox.Checked = settings.RemoveAlphaChannelAdjustment.Value;
 
@@ -474,6 +475,15 @@ namespace AeroScenery.UI
             this.imgProcGreenTextBox.Enabled = enabled;
             this.imgProcBlueSlider.Enabled = enabled;
             this.imgProcBlueTextBox.Enabled = enabled;
+
+            this.imgProcGammaSlider.Enabled = enabled;
+            this.imgProcGammaTextBox.Enabled = enabled;
+            this.imgProcBleachSlider.Enabled = enabled;
+            this.imgProcBleachTextBox.Enabled = enabled;
+            this.imgProcVibranceSlider.Enabled = enabled;
+            this.imgProcVibranceTextBox.Enabled = enabled;
+            this.imgProcSnowCoverSlider.Enabled = enabled;
+            this.imgProcSnowCoverTextBox.Enabled = enabled;
         }
 
         private void ToggleImageWaterMaskingControlsEnabled(bool enabled)
@@ -727,6 +737,10 @@ namespace AeroScenery.UI
                         imageProcessingSettings.RedAdjustment = this.imgProcRedSlider.Value;
                         imageProcessingSettings.GreenAdjustment = this.imgProcGreenSlider.Value;
                         imageProcessingSettings.BlueAdjustment = this.imgProcBlueSlider.Value;
+                        imageProcessingSettings.GammaAdjustment = this.TenthsToDouble(this.imgProcGammaSlider.Value);
+                        imageProcessingSettings.BleachAdjustment = this.TenthsToDouble(this.imgProcBleachSlider.Value);
+                        imageProcessingSettings.VibranceAdjustment = this.TenthsToDouble(this.imgProcVibranceSlider.Value);
+                        imageProcessingSettings.SnowGroundCover = this.TenthsToDouble(this.imgProcSnowCoverSlider.Value);
 
                         await this.imageProcessingPreviewForm.UpdateImage(imageProcessingSettings);
                     }
@@ -850,6 +864,104 @@ namespace AeroScenery.UI
             }
         }
 
+        private void SetIntegerSlider(TrackBar slider, TextBox textBox, int value)
+        {
+            if (value < slider.Minimum)
+            {
+                value = slider.Minimum;
+            }
+
+            if (value > slider.Maximum)
+            {
+                value = slider.Maximum;
+            }
+
+            slider.Value = value;
+            textBox.Text = value.ToString();
+        }
+
+        private void SetTenthsSlider(TrackBar slider, TextBox textBox, double value)
+        {
+            int tenths = this.DoubleToTenths(value);
+            if (tenths < slider.Minimum)
+            {
+                tenths = slider.Minimum;
+            }
+
+            if (tenths > slider.Maximum)
+            {
+                tenths = slider.Maximum;
+            }
+
+            slider.Value = tenths;
+            textBox.Text = this.FormatTenths(tenths);
+        }
+
+        private double TenthsToDouble(int tenths)
+        {
+            return tenths / 10.0;
+        }
+
+        private int DoubleToTenths(double value)
+        {
+            return (int)Math.Round(value * 10.0);
+        }
+
+        private string FormatTenths(int tenths)
+        {
+            return this.TenthsToDouble(tenths).ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        private void SyncTenthsTextBox(TrackBar slider, TextBox textBox)
+        {
+            string formatted = this.FormatTenths(slider.Value);
+            if (textBox.Text != formatted)
+            {
+                textBox.Text = formatted;
+            }
+        }
+
+        private void TenthsTextBoxTextChanged(TextBox textBox, TrackBar slider)
+        {
+            string text = textBox.Text.Replace(',', '.');
+            if (text == "" || text == "-" || text == "." || text == "-." || text.EndsWith("."))
+            {
+                return;
+            }
+
+            double parsed;
+            if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+            {
+                return;
+            }
+
+            int tenths = this.DoubleToTenths(parsed);
+            if (tenths < slider.Minimum)
+            {
+                tenths = slider.Minimum;
+            }
+
+            if (tenths > slider.Maximum)
+            {
+                tenths = slider.Maximum;
+            }
+
+            if (slider.Value != tenths)
+            {
+                slider.Value = tenths;
+            }
+
+            if (tenths != this.DoubleToTenths(parsed))
+            {
+                textBox.Text = this.FormatTenths(tenths);
+            }
+        }
+
+        private void FormatTenthsTextBox(TextBox textBox, TrackBar slider)
+        {
+            textBox.Text = this.FormatTenths(slider.Value);
+        }
+
         private void imgProcTextBoxTextChanged(TextBox textBox, TrackBar slider, int minValue, int maxValue)
         {
             var validatedText = this.GetSignedInteger(textBox.Text);
@@ -878,37 +990,101 @@ namespace AeroScenery.UI
 
         private void imgProcBrightnessTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcBrightnessTextBox, this.imgProcBrightnessSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcBrightnessTextBox, this.imgProcBrightnessSlider, -50, 50);
         }
 
         private void imgProcContrastTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcContrastTextBox, this.imgProcContrastSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcContrastTextBox, this.imgProcContrastSlider, -50, 50);
         }
 
         private void imgProcSaturationTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcSaturationTextBox, this.imgProcSaturationSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcSaturationTextBox, this.imgProcSaturationSlider, -50, 50);
         }
 
         private void imgProcSharpessTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 10);
+            this.imgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 5);
         }
 
         private void imgProcRedTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcRedTextBox, this.imgProcRedSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcRedTextBox, this.imgProcRedSlider, -20, 20);
         }
 
         private void imgProcGreenTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcGreenTextBox, this.imgProcGreenSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcGreenTextBox, this.imgProcGreenSlider, -20, 20);
         }
 
         private void imgProcBlueTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcBlueTextBox, this.imgProcBlueSlider, -100, 100);
+            this.imgProcTextBoxTextChanged(this.imgProcBlueTextBox, this.imgProcBlueSlider, -20, 20);
+        }
+
+        private void ImgProcGammaSlider_ValueChanged(object sender, EventArgs e)
+        {
+            this.SyncTenthsTextBox(this.imgProcGammaSlider, this.imgProcGammaTextBox);
+            this.UpdateImagePreview();
+        }
+
+        private void ImgProcBleachSlider_ValueChanged(object sender, EventArgs e)
+        {
+            this.SyncTenthsTextBox(this.imgProcBleachSlider, this.imgProcBleachTextBox);
+            this.UpdateImagePreview();
+        }
+
+        private void ImgProcVibranceSlider_ValueChanged(object sender, EventArgs e)
+        {
+            this.SyncTenthsTextBox(this.imgProcVibranceSlider, this.imgProcVibranceTextBox);
+            this.UpdateImagePreview();
+        }
+
+        private void ImgProcSnowCoverSlider_ValueChanged(object sender, EventArgs e)
+        {
+            this.SyncTenthsTextBox(this.imgProcSnowCoverSlider, this.imgProcSnowCoverTextBox);
+            this.UpdateImagePreview();
+        }
+
+        private void imgProcGammaTextBox_TextChanged(object sender, EventArgs e)
+        {
+            this.TenthsTextBoxTextChanged(this.imgProcGammaTextBox, this.imgProcGammaSlider);
+        }
+
+        private void imgProcBleachTextBox_TextChanged(object sender, EventArgs e)
+        {
+            this.TenthsTextBoxTextChanged(this.imgProcBleachTextBox, this.imgProcBleachSlider);
+        }
+
+        private void imgProcVibranceTextBox_TextChanged(object sender, EventArgs e)
+        {
+            this.TenthsTextBoxTextChanged(this.imgProcVibranceTextBox, this.imgProcVibranceSlider);
+        }
+
+        private void imgProcSnowCoverTextBox_TextChanged(object sender, EventArgs e)
+        {
+            this.TenthsTextBoxTextChanged(this.imgProcSnowCoverTextBox, this.imgProcSnowCoverSlider);
+        }
+
+        private void imgProcGammaTextBox_Leave(object sender, EventArgs e)
+        {
+            this.FormatTenthsTextBox(this.imgProcGammaTextBox, this.imgProcGammaSlider);
+        }
+
+        private void imgProcBleachTextBox_Leave(object sender, EventArgs e)
+        {
+            this.FormatTenthsTextBox(this.imgProcBleachTextBox, this.imgProcBleachSlider);
+        }
+
+        private void imgProcVibranceTextBox_Leave(object sender, EventArgs e)
+        {
+            this.FormatTenthsTextBox(this.imgProcVibranceTextBox, this.imgProcVibranceSlider);
+        }
+
+        private void imgProcSnowCoverTextBox_Leave(object sender, EventArgs e)
+        {
+            this.FormatTenthsTextBox(this.imgProcSnowCoverTextBox, this.imgProcSnowCoverSlider);
         }
 
         private void imageProcessingEnabledCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -964,6 +1140,10 @@ namespace AeroScenery.UI
             this.imgProcRedSlider.Value = 0;
             this.imgProcGreenSlider.Value = 0;
             this.imgProcBlueSlider.Value = 0;
+            this.imgProcGammaSlider.Value = 10;
+            this.imgProcBleachSlider.Value = 0;
+            this.imgProcVibranceSlider.Value = 0;
+            this.imgProcSnowCoverSlider.Value = 0;
             this.waterReplaceThresholdSlider.Value = 5;
             this.waterFadeThresholdSlider.Value = 2;
             this.updateImagePreview = true;

@@ -120,6 +120,10 @@
             this.imgProcSaturationTextBox = new System.Windows.Forms.TextBox();
             this.imgProcContrastTextBox = new System.Windows.Forms.TextBox();
             this.imgProcBrightnessTextBox = new System.Windows.Forms.TextBox();
+            this.imgProcGammaTextBox = new System.Windows.Forms.TextBox();
+            this.imgProcBleachTextBox = new System.Windows.Forms.TextBox();
+            this.imgProcVibranceTextBox = new System.Windows.Forms.TextBox();
+            this.imgProcSnowCoverTextBox = new System.Windows.Forms.TextBox();
             this.imageProcessingEnabledCheckBox = new System.Windows.Forms.CheckBox();
             this.label24 = new System.Windows.Forms.Label();
             this.imgProcBlueSlider = new System.Windows.Forms.TrackBar();
@@ -135,6 +139,14 @@
             this.imgProcContrastSlider = new System.Windows.Forms.TrackBar();
             this.label18 = new System.Windows.Forms.Label();
             this.imgProcBrightnessSlider = new System.Windows.Forms.TrackBar();
+            this.labelGamma = new System.Windows.Forms.Label();
+            this.imgProcGammaSlider = new System.Windows.Forms.TrackBar();
+            this.labelBleach = new System.Windows.Forms.Label();
+            this.imgProcBleachSlider = new System.Windows.Forms.TrackBar();
+            this.labelVibrance = new System.Windows.Forms.Label();
+            this.imgProcVibranceSlider = new System.Windows.Forms.TrackBar();
+            this.labelSnowCover = new System.Windows.Forms.Label();
+            this.imgProcSnowCoverSlider = new System.Windows.Forms.TrackBar();
             this.showPreviewWindowButton = new System.Windows.Forms.Button();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
@@ -191,6 +203,10 @@
             ((System.ComponentModel.ISupportInitialize)(this.imgProcSaturationSlider)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.imgProcContrastSlider)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.imgProcBrightnessSlider)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcGammaSlider)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcBleachSlider)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcVibranceSlider)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcSnowCoverSlider)).BeginInit();
             this.tabPage3.SuspendLayout();
             this.groupBox7.SuspendLayout();
             this.groupBox11.SuspendLayout();
@@ -1015,6 +1031,10 @@
             this.tabPage4.Controls.Add(this.imageProcessingHelpImage);
             this.tabPage4.Controls.Add(this.imageRemoveAlphaChannelCheckBox);
             this.tabPage4.Controls.Add(this.resetButton);
+            this.tabPage4.Controls.Add(this.imgProcSnowCoverTextBox);
+            this.tabPage4.Controls.Add(this.imgProcVibranceTextBox);
+            this.tabPage4.Controls.Add(this.imgProcBleachTextBox);
+            this.tabPage4.Controls.Add(this.imgProcGammaTextBox);
             this.tabPage4.Controls.Add(this.imgProcBlueTextBox);
             this.tabPage4.Controls.Add(this.imgProcGreenTextBox);
             this.tabPage4.Controls.Add(this.imgProcRedTextBox);
@@ -1023,6 +1043,14 @@
             this.tabPage4.Controls.Add(this.imgProcContrastTextBox);
             this.tabPage4.Controls.Add(this.imgProcBrightnessTextBox);
             this.tabPage4.Controls.Add(this.imageProcessingEnabledCheckBox);
+            this.tabPage4.Controls.Add(this.labelSnowCover);
+            this.tabPage4.Controls.Add(this.imgProcSnowCoverSlider);
+            this.tabPage4.Controls.Add(this.labelVibrance);
+            this.tabPage4.Controls.Add(this.imgProcVibranceSlider);
+            this.tabPage4.Controls.Add(this.labelBleach);
+            this.tabPage4.Controls.Add(this.imgProcBleachSlider);
+            this.tabPage4.Controls.Add(this.labelGamma);
+            this.tabPage4.Controls.Add(this.imgProcGammaSlider);
             this.tabPage4.Controls.Add(this.label24);
             this.tabPage4.Controls.Add(this.imgProcBlueSlider);
             this.tabPage4.Controls.Add(this.label23);
@@ -1050,7 +1078,7 @@
             // 
             this.label65.AutoSize = true;
             this.label65.Image = ((System.Drawing.Image)(resources.GetObject("label65.Image")));
-            this.label65.Location = new System.Drawing.Point(307, 426);
+            this.label65.Location = new System.Drawing.Point(307, 369);
             this.label65.Name = "label65";
             this.label65.Size = new System.Drawing.Size(16, 17);
             this.label65.TabIndex = 33;
@@ -1059,7 +1087,7 @@
             // waterReplaceThresholdTextBox
             // 
             this.waterReplaceThresholdTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.waterReplaceThresholdTextBox.Location = new System.Drawing.Point(104, 510);
+            this.waterReplaceThresholdTextBox.Location = new System.Drawing.Point(440, 404);
             this.waterReplaceThresholdTextBox.Name = "waterReplaceThresholdTextBox";
             this.waterReplaceThresholdTextBox.Size = new System.Drawing.Size(42, 25);
             this.waterReplaceThresholdTextBox.TabIndex = 32;
@@ -1069,7 +1097,7 @@
             // label64
             // 
             this.label64.AutoSize = true;
-            this.label64.Location = new System.Drawing.Point(10, 513);
+            this.label64.Location = new System.Drawing.Point(348, 407);
             this.label64.Name = "label64";
             this.label64.Size = new System.Drawing.Size(90, 17);
             this.label64.TabIndex = 31;
@@ -1078,9 +1106,9 @@
             // waterFadeThresholdTextBox
             // 
             this.waterFadeThresholdTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.waterFadeThresholdTextBox.Location = new System.Drawing.Point(104, 468);
+            this.waterFadeThresholdTextBox.Location = new System.Drawing.Point(82, 404);
             this.waterFadeThresholdTextBox.Name = "waterFadeThresholdTextBox";
-            this.waterFadeThresholdTextBox.Size = new System.Drawing.Size(42, 25);
+            this.waterFadeThresholdTextBox.Size = new System.Drawing.Size(46, 25);
             this.waterFadeThresholdTextBox.TabIndex = 30;
             this.waterFadeThresholdTextBox.Text = "0";
             this.waterFadeThresholdTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1088,7 +1116,7 @@
             // label40
             // 
             this.label40.AutoSize = true;
-            this.label40.Location = new System.Drawing.Point(10, 471);
+            this.label40.Location = new System.Drawing.Point(10, 407);
             this.label40.Name = "label40";
             this.label40.Size = new System.Drawing.Size(59, 17);
             this.label40.TabIndex = 29;
@@ -1098,10 +1126,10 @@
             // 
             this.waterReplaceThresholdSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.waterReplaceThresholdSlider.LargeChange = 1;
-            this.waterReplaceThresholdSlider.Location = new System.Drawing.Point(152, 513);
+            this.waterReplaceThresholdSlider.Location = new System.Drawing.Point(488, 404);
             this.waterReplaceThresholdSlider.Maximum = 16;
             this.waterReplaceThresholdSlider.Name = "waterReplaceThresholdSlider";
-            this.waterReplaceThresholdSlider.Size = new System.Drawing.Size(513, 45);
+            this.waterReplaceThresholdSlider.Size = new System.Drawing.Size(192, 45);
             this.waterReplaceThresholdSlider.TabIndex = 28;
             this.waterReplaceThresholdSlider.Value = 5;
             this.waterReplaceThresholdSlider.ValueChanged += new System.EventHandler(this.WaterReplaceThresholdSlider_ValueChanged);
@@ -1110,10 +1138,10 @@
             // 
             this.waterFadeThresholdSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.waterFadeThresholdSlider.LargeChange = 1;
-            this.waterFadeThresholdSlider.Location = new System.Drawing.Point(152, 462);
+            this.waterFadeThresholdSlider.Location = new System.Drawing.Point(132, 404);
             this.waterFadeThresholdSlider.Maximum = 16;
             this.waterFadeThresholdSlider.Name = "waterFadeThresholdSlider";
-            this.waterFadeThresholdSlider.Size = new System.Drawing.Size(513, 45);
+            this.waterFadeThresholdSlider.Size = new System.Drawing.Size(198, 45);
             this.waterFadeThresholdSlider.TabIndex = 27;
             this.waterFadeThresholdSlider.Value = 2;
             this.waterFadeThresholdSlider.ValueChanged += new System.EventHandler(this.WaterFadeThresholdSlider_ValueChanged);
@@ -1121,7 +1149,7 @@
             // WaterMaskingEnabledCheckBox
             // 
             this.WaterMaskingEnabledCheckBox.AutoSize = true;
-            this.WaterMaskingEnabledCheckBox.Location = new System.Drawing.Point(13, 426);
+            this.WaterMaskingEnabledCheckBox.Location = new System.Drawing.Point(13, 368);
             this.WaterMaskingEnabledCheckBox.Name = "WaterMaskingEnabledCheckBox";
             this.WaterMaskingEnabledCheckBox.Size = new System.Drawing.Size(275, 21);
             this.WaterMaskingEnabledCheckBox.TabIndex = 26;
@@ -1142,7 +1170,7 @@
             // imageRemoveAlphaChannelCheckBox
             // 
             this.imageRemoveAlphaChannelCheckBox.AutoSize = true;
-            this.imageRemoveAlphaChannelCheckBox.Location = new System.Drawing.Point(411, 426);
+            this.imageRemoveAlphaChannelCheckBox.Location = new System.Drawing.Point(400, 368);
             this.imageRemoveAlphaChannelCheckBox.Name = "imageRemoveAlphaChannelCheckBox";
             this.imageRemoveAlphaChannelCheckBox.Size = new System.Drawing.Size(261, 21);
             this.imageRemoveAlphaChannelCheckBox.TabIndex = 24;
@@ -1162,9 +1190,9 @@
             // imgProcBlueTextBox
             // 
             this.imgProcBlueTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcBlueTextBox.Location = new System.Drawing.Point(104, 354);
+            this.imgProcBlueTextBox.Location = new System.Drawing.Point(82, 208);
             this.imgProcBlueTextBox.Name = "imgProcBlueTextBox";
-            this.imgProcBlueTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcBlueTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcBlueTextBox.TabIndex = 22;
             this.imgProcBlueTextBox.Text = "0";
             this.imgProcBlueTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1174,9 +1202,9 @@
             // imgProcGreenTextBox
             // 
             this.imgProcGreenTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcGreenTextBox.Location = new System.Drawing.Point(104, 313);
+            this.imgProcGreenTextBox.Location = new System.Drawing.Point(440, 158);
             this.imgProcGreenTextBox.Name = "imgProcGreenTextBox";
-            this.imgProcGreenTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcGreenTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcGreenTextBox.TabIndex = 21;
             this.imgProcGreenTextBox.Text = "0";
             this.imgProcGreenTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1186,9 +1214,9 @@
             // imgProcRedTextBox
             // 
             this.imgProcRedTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcRedTextBox.Location = new System.Drawing.Point(104, 274);
+            this.imgProcRedTextBox.Location = new System.Drawing.Point(82, 158);
             this.imgProcRedTextBox.Name = "imgProcRedTextBox";
-            this.imgProcRedTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcRedTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcRedTextBox.TabIndex = 20;
             this.imgProcRedTextBox.Text = "0";
             this.imgProcRedTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1198,9 +1226,9 @@
             // imgProcSharpnessTextBox
             // 
             this.imgProcSharpnessTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcSharpnessTextBox.Location = new System.Drawing.Point(104, 214);
+            this.imgProcSharpnessTextBox.Location = new System.Drawing.Point(440, 108);
             this.imgProcSharpnessTextBox.Name = "imgProcSharpnessTextBox";
-            this.imgProcSharpnessTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcSharpnessTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcSharpnessTextBox.TabIndex = 19;
             this.imgProcSharpnessTextBox.Text = "0";
             this.imgProcSharpnessTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1210,9 +1238,9 @@
             // imgProcSaturationTextBox
             // 
             this.imgProcSaturationTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcSaturationTextBox.Location = new System.Drawing.Point(104, 163);
+            this.imgProcSaturationTextBox.Location = new System.Drawing.Point(82, 108);
             this.imgProcSaturationTextBox.Name = "imgProcSaturationTextBox";
-            this.imgProcSaturationTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcSaturationTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcSaturationTextBox.TabIndex = 18;
             this.imgProcSaturationTextBox.Text = "0";
             this.imgProcSaturationTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1222,9 +1250,9 @@
             // imgProcContrastTextBox
             // 
             this.imgProcContrastTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcContrastTextBox.Location = new System.Drawing.Point(104, 112);
+            this.imgProcContrastTextBox.Location = new System.Drawing.Point(440, 58);
             this.imgProcContrastTextBox.Name = "imgProcContrastTextBox";
-            this.imgProcContrastTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcContrastTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcContrastTextBox.TabIndex = 17;
             this.imgProcContrastTextBox.Text = "0";
             this.imgProcContrastTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1234,9 +1262,9 @@
             // imgProcBrightnessTextBox
             // 
             this.imgProcBrightnessTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.imgProcBrightnessTextBox.Location = new System.Drawing.Point(104, 64);
+            this.imgProcBrightnessTextBox.Location = new System.Drawing.Point(82, 58);
             this.imgProcBrightnessTextBox.Name = "imgProcBrightnessTextBox";
-            this.imgProcBrightnessTextBox.Size = new System.Drawing.Size(42, 25);
+            this.imgProcBrightnessTextBox.Size = new System.Drawing.Size(46, 25);
             this.imgProcBrightnessTextBox.TabIndex = 16;
             this.imgProcBrightnessTextBox.Text = "0";
             this.imgProcBrightnessTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -1257,7 +1285,7 @@
             // label24
             // 
             this.label24.AutoSize = true;
-            this.label24.Location = new System.Drawing.Point(10, 357);
+            this.label24.Location = new System.Drawing.Point(10, 211);
             this.label24.Name = "label24";
             this.label24.Size = new System.Drawing.Size(32, 17);
             this.label24.TabIndex = 14;
@@ -1266,19 +1294,19 @@
             // imgProcBlueSlider
             // 
             this.imgProcBlueSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcBlueSlider.Location = new System.Drawing.Point(152, 357);
-            this.imgProcBlueSlider.Maximum = 100;
-            this.imgProcBlueSlider.Minimum = -100;
+            this.imgProcBlueSlider.Location = new System.Drawing.Point(132, 208);
+            this.imgProcBlueSlider.Maximum = 20;
+            this.imgProcBlueSlider.Minimum = -20;
             this.imgProcBlueSlider.Name = "imgProcBlueSlider";
-            this.imgProcBlueSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcBlueSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcBlueSlider.TabIndex = 13;
-            this.imgProcBlueSlider.TickFrequency = 5;
+            this.imgProcBlueSlider.TickFrequency = 2;
             this.imgProcBlueSlider.ValueChanged += new System.EventHandler(this.ImgProcBlueSlider_ValueChanged);
             // 
             // label23
             // 
             this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(10, 316);
+            this.label23.Location = new System.Drawing.Point(348, 161);
             this.label23.Name = "label23";
             this.label23.Size = new System.Drawing.Size(43, 17);
             this.label23.TabIndex = 12;
@@ -1287,19 +1315,19 @@
             // imgProcGreenSlider
             // 
             this.imgProcGreenSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcGreenSlider.Location = new System.Drawing.Point(152, 316);
-            this.imgProcGreenSlider.Maximum = 100;
-            this.imgProcGreenSlider.Minimum = -100;
+            this.imgProcGreenSlider.Location = new System.Drawing.Point(488, 158);
+            this.imgProcGreenSlider.Maximum = 20;
+            this.imgProcGreenSlider.Minimum = -20;
             this.imgProcGreenSlider.Name = "imgProcGreenSlider";
-            this.imgProcGreenSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcGreenSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcGreenSlider.TabIndex = 11;
-            this.imgProcGreenSlider.TickFrequency = 5;
+            this.imgProcGreenSlider.TickFrequency = 2;
             this.imgProcGreenSlider.ValueChanged += new System.EventHandler(this.ImgProcGreenSlider_ValueChanged);
             // 
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(10, 277);
+            this.label22.Location = new System.Drawing.Point(10, 161);
             this.label22.Name = "label22";
             this.label22.Size = new System.Drawing.Size(31, 17);
             this.label22.TabIndex = 10;
@@ -1308,19 +1336,19 @@
             // imgProcRedSlider
             // 
             this.imgProcRedSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcRedSlider.Location = new System.Drawing.Point(152, 277);
-            this.imgProcRedSlider.Maximum = 100;
-            this.imgProcRedSlider.Minimum = -100;
+            this.imgProcRedSlider.Location = new System.Drawing.Point(132, 158);
+            this.imgProcRedSlider.Maximum = 20;
+            this.imgProcRedSlider.Minimum = -20;
             this.imgProcRedSlider.Name = "imgProcRedSlider";
-            this.imgProcRedSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcRedSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcRedSlider.TabIndex = 9;
-            this.imgProcRedSlider.TickFrequency = 5;
+            this.imgProcRedSlider.TickFrequency = 2;
             this.imgProcRedSlider.ValueChanged += new System.EventHandler(this.ImgProcRedSlider_ValueChanged);
             // 
             // label21
             // 
             this.label21.AutoSize = true;
-            this.label21.Location = new System.Drawing.Point(10, 217);
+            this.label21.Location = new System.Drawing.Point(348, 111);
             this.label21.Name = "label21";
             this.label21.Size = new System.Drawing.Size(68, 17);
             this.label21.TabIndex = 8;
@@ -1330,16 +1358,18 @@
             // 
             this.imgProcSharpnessSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.imgProcSharpnessSlider.LargeChange = 1;
-            this.imgProcSharpnessSlider.Location = new System.Drawing.Point(152, 217);
+            this.imgProcSharpnessSlider.Location = new System.Drawing.Point(488, 108);
+            this.imgProcSharpnessSlider.Maximum = 5;
             this.imgProcSharpnessSlider.Name = "imgProcSharpnessSlider";
-            this.imgProcSharpnessSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcSharpnessSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcSharpnessSlider.TabIndex = 7;
+            this.imgProcSharpnessSlider.TickFrequency = 1;
             this.imgProcSharpnessSlider.ValueChanged += new System.EventHandler(this.ImgProcSharpnessSlider_ValueChanged);
             // 
             // label20
             // 
             this.label20.AutoSize = true;
-            this.label20.Location = new System.Drawing.Point(10, 166);
+            this.label20.Location = new System.Drawing.Point(10, 111);
             this.label20.Name = "label20";
             this.label20.Size = new System.Drawing.Size(67, 17);
             this.label20.TabIndex = 6;
@@ -1348,11 +1378,11 @@
             // imgProcSaturationSlider
             // 
             this.imgProcSaturationSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcSaturationSlider.Location = new System.Drawing.Point(152, 166);
-            this.imgProcSaturationSlider.Maximum = 100;
-            this.imgProcSaturationSlider.Minimum = -100;
+            this.imgProcSaturationSlider.Location = new System.Drawing.Point(132, 108);
+            this.imgProcSaturationSlider.Maximum = 50;
+            this.imgProcSaturationSlider.Minimum = -50;
             this.imgProcSaturationSlider.Name = "imgProcSaturationSlider";
-            this.imgProcSaturationSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcSaturationSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcSaturationSlider.TabIndex = 5;
             this.imgProcSaturationSlider.TickFrequency = 5;
             this.imgProcSaturationSlider.ValueChanged += new System.EventHandler(this.ImgProcSaturationSliderValueChanged);
@@ -1360,7 +1390,7 @@
             // label19
             // 
             this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(10, 115);
+            this.label19.Location = new System.Drawing.Point(348, 61);
             this.label19.Name = "label19";
             this.label19.Size = new System.Drawing.Size(57, 17);
             this.label19.TabIndex = 4;
@@ -1369,11 +1399,11 @@
             // imgProcContrastSlider
             // 
             this.imgProcContrastSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcContrastSlider.Location = new System.Drawing.Point(152, 115);
-            this.imgProcContrastSlider.Maximum = 100;
-            this.imgProcContrastSlider.Minimum = -100;
+            this.imgProcContrastSlider.Location = new System.Drawing.Point(488, 58);
+            this.imgProcContrastSlider.Maximum = 50;
+            this.imgProcContrastSlider.Minimum = -50;
             this.imgProcContrastSlider.Name = "imgProcContrastSlider";
-            this.imgProcContrastSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcContrastSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcContrastSlider.TabIndex = 3;
             this.imgProcContrastSlider.TickFrequency = 5;
             this.imgProcContrastSlider.ValueChanged += new System.EventHandler(this.ImgProcContrastSlider_ValueChanged);
@@ -1381,7 +1411,7 @@
             // label18
             // 
             this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(10, 64);
+            this.label18.Location = new System.Drawing.Point(10, 61);
             this.label18.Name = "label18";
             this.label18.Size = new System.Drawing.Size(68, 17);
             this.label18.TabIndex = 2;
@@ -1390,14 +1420,153 @@
             // imgProcBrightnessSlider
             // 
             this.imgProcBrightnessSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.imgProcBrightnessSlider.Location = new System.Drawing.Point(152, 64);
-            this.imgProcBrightnessSlider.Maximum = 100;
-            this.imgProcBrightnessSlider.Minimum = -100;
+            this.imgProcBrightnessSlider.Location = new System.Drawing.Point(132, 58);
+            this.imgProcBrightnessSlider.Maximum = 50;
+            this.imgProcBrightnessSlider.Minimum = -50;
             this.imgProcBrightnessSlider.Name = "imgProcBrightnessSlider";
-            this.imgProcBrightnessSlider.Size = new System.Drawing.Size(513, 45);
+            this.imgProcBrightnessSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcBrightnessSlider.TabIndex = 1;
             this.imgProcBrightnessSlider.TickFrequency = 5;
             this.imgProcBrightnessSlider.ValueChanged += new System.EventHandler(this.ImgProcBrightnessSlider_ValueChanged);
+            // 
+            // labelGamma
+            // 
+            this.labelGamma.AutoSize = true;
+            this.labelGamma.Location = new System.Drawing.Point(10, 265);
+            this.labelGamma.Name = "labelGamma";
+            this.labelGamma.Size = new System.Drawing.Size(52, 17);
+            this.labelGamma.TabIndex = 34;
+            this.labelGamma.Text = "Gamma";
+            // 
+            // imgProcGammaSlider
+            // 
+            this.imgProcGammaSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.imgProcGammaSlider.Location = new System.Drawing.Point(132, 262);
+            this.imgProcGammaSlider.LargeChange = 1;
+            this.imgProcGammaSlider.Maximum = 20;
+            this.imgProcGammaSlider.Minimum = 5;
+            this.imgProcGammaSlider.Name = "imgProcGammaSlider";
+            this.imgProcGammaSlider.Size = new System.Drawing.Size(198, 45);
+            this.imgProcGammaSlider.SmallChange = 1;
+            this.imgProcGammaSlider.TabIndex = 35;
+            this.imgProcGammaSlider.TickFrequency = 5;
+            this.imgProcGammaSlider.Value = 10;
+            this.imgProcGammaSlider.ValueChanged += new System.EventHandler(this.ImgProcGammaSlider_ValueChanged);
+            // 
+            // imgProcGammaTextBox
+            // 
+            this.imgProcGammaTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.imgProcGammaTextBox.Location = new System.Drawing.Point(82, 262);
+            this.imgProcGammaTextBox.Name = "imgProcGammaTextBox";
+            this.imgProcGammaTextBox.Size = new System.Drawing.Size(46, 25);
+            this.imgProcGammaTextBox.TabIndex = 36;
+            this.imgProcGammaTextBox.Text = "1.0";
+            this.imgProcGammaTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.imgProcGammaTextBox.TextChanged += new System.EventHandler(this.imgProcGammaTextBox_TextChanged);
+            this.imgProcGammaTextBox.Leave += new System.EventHandler(this.imgProcGammaTextBox_Leave);
+            // 
+            // labelBleach
+            // 
+            this.labelBleach.AutoSize = true;
+            this.labelBleach.Location = new System.Drawing.Point(348, 265);
+            this.labelBleach.Name = "labelBleach";
+            this.labelBleach.Size = new System.Drawing.Size(46, 17);
+            this.labelBleach.TabIndex = 37;
+            this.labelBleach.Text = "Bleach";
+            // 
+            // imgProcBleachSlider
+            // 
+            this.imgProcBleachSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.imgProcBleachSlider.Location = new System.Drawing.Point(488, 262);
+            this.imgProcBleachSlider.LargeChange = 1;
+            this.imgProcBleachSlider.Maximum = 10;
+            this.imgProcBleachSlider.Name = "imgProcBleachSlider";
+            this.imgProcBleachSlider.Size = new System.Drawing.Size(192, 45);
+            this.imgProcBleachSlider.SmallChange = 1;
+            this.imgProcBleachSlider.TabIndex = 38;
+            this.imgProcBleachSlider.TickFrequency = 2;
+            this.imgProcBleachSlider.ValueChanged += new System.EventHandler(this.ImgProcBleachSlider_ValueChanged);
+            // 
+            // imgProcBleachTextBox
+            // 
+            this.imgProcBleachTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.imgProcBleachTextBox.Location = new System.Drawing.Point(440, 262);
+            this.imgProcBleachTextBox.Name = "imgProcBleachTextBox";
+            this.imgProcBleachTextBox.Size = new System.Drawing.Size(46, 25);
+            this.imgProcBleachTextBox.TabIndex = 39;
+            this.imgProcBleachTextBox.Text = "0.0";
+            this.imgProcBleachTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.imgProcBleachTextBox.TextChanged += new System.EventHandler(this.imgProcBleachTextBox_TextChanged);
+            this.imgProcBleachTextBox.Leave += new System.EventHandler(this.imgProcBleachTextBox_Leave);
+            // 
+            // labelVibrance
+            // 
+            this.labelVibrance.AutoSize = true;
+            this.labelVibrance.Location = new System.Drawing.Point(10, 315);
+            this.labelVibrance.Name = "labelVibrance";
+            this.labelVibrance.Size = new System.Drawing.Size(58, 17);
+            this.labelVibrance.TabIndex = 40;
+            this.labelVibrance.Text = "Vibrance";
+            // 
+            // imgProcVibranceSlider
+            // 
+            this.imgProcVibranceSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.imgProcVibranceSlider.Location = new System.Drawing.Point(132, 312);
+            this.imgProcVibranceSlider.LargeChange = 1;
+            this.imgProcVibranceSlider.Maximum = 10;
+            this.imgProcVibranceSlider.Minimum = -10;
+            this.imgProcVibranceSlider.Name = "imgProcVibranceSlider";
+            this.imgProcVibranceSlider.Size = new System.Drawing.Size(198, 45);
+            this.imgProcVibranceSlider.SmallChange = 1;
+            this.imgProcVibranceSlider.TabIndex = 41;
+            this.imgProcVibranceSlider.TickFrequency = 5;
+            this.imgProcVibranceSlider.ValueChanged += new System.EventHandler(this.ImgProcVibranceSlider_ValueChanged);
+            // 
+            // imgProcVibranceTextBox
+            // 
+            this.imgProcVibranceTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.imgProcVibranceTextBox.Location = new System.Drawing.Point(82, 312);
+            this.imgProcVibranceTextBox.Name = "imgProcVibranceTextBox";
+            this.imgProcVibranceTextBox.Size = new System.Drawing.Size(46, 25);
+            this.imgProcVibranceTextBox.TabIndex = 42;
+            this.imgProcVibranceTextBox.Text = "0.0";
+            this.imgProcVibranceTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.imgProcVibranceTextBox.TextChanged += new System.EventHandler(this.imgProcVibranceTextBox_TextChanged);
+            this.imgProcVibranceTextBox.Leave += new System.EventHandler(this.imgProcVibranceTextBox_Leave);
+            // 
+            // labelSnowCover
+            // 
+            this.labelSnowCover.AutoSize = true;
+            this.labelSnowCover.Location = new System.Drawing.Point(348, 315);
+            this.labelSnowCover.Name = "labelSnowCover";
+            this.labelSnowCover.Size = new System.Drawing.Size(74, 17);
+            this.labelSnowCover.TabIndex = 43;
+            this.labelSnowCover.Text = "Snow Cover";
+            // 
+            // imgProcSnowCoverSlider
+            // 
+            this.imgProcSnowCoverSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.imgProcSnowCoverSlider.Location = new System.Drawing.Point(488, 312);
+            this.imgProcSnowCoverSlider.LargeChange = 1;
+            this.imgProcSnowCoverSlider.Maximum = 30;
+            this.imgProcSnowCoverSlider.Name = "imgProcSnowCoverSlider";
+            this.imgProcSnowCoverSlider.Size = new System.Drawing.Size(192, 45);
+            this.imgProcSnowCoverSlider.SmallChange = 1;
+            this.imgProcSnowCoverSlider.TabIndex = 44;
+            this.imgProcSnowCoverSlider.TickFrequency = 5;
+            this.imgProcSnowCoverSlider.ValueChanged += new System.EventHandler(this.ImgProcSnowCoverSlider_ValueChanged);
+            // 
+            // imgProcSnowCoverTextBox
+            // 
+            this.imgProcSnowCoverTextBox.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.imgProcSnowCoverTextBox.Location = new System.Drawing.Point(440, 312);
+            this.imgProcSnowCoverTextBox.Name = "imgProcSnowCoverTextBox";
+            this.imgProcSnowCoverTextBox.Size = new System.Drawing.Size(46, 25);
+            this.imgProcSnowCoverTextBox.TabIndex = 45;
+            this.imgProcSnowCoverTextBox.Text = "0.0";
+            this.imgProcSnowCoverTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.imgProcSnowCoverTextBox.TextChanged += new System.EventHandler(this.imgProcSnowCoverTextBox_TextChanged);
+            this.imgProcSnowCoverTextBox.Leave += new System.EventHandler(this.imgProcSnowCoverTextBox_Leave);
             // 
             // showPreviewWindowButton
             // 
@@ -1844,6 +2013,10 @@
             ((System.ComponentModel.ISupportInitialize)(this.imgProcSaturationSlider)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.imgProcContrastSlider)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.imgProcBrightnessSlider)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcGammaSlider)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcBleachSlider)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcVibranceSlider)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.imgProcSnowCoverSlider)).EndInit();
             this.tabPage3.ResumeLayout(false);
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
@@ -1940,6 +2113,18 @@
         private System.Windows.Forms.TextBox imgProcSaturationTextBox;
         private System.Windows.Forms.TextBox imgProcContrastTextBox;
         private System.Windows.Forms.TextBox imgProcBrightnessTextBox;
+        private System.Windows.Forms.Label labelGamma;
+        private System.Windows.Forms.TrackBar imgProcGammaSlider;
+        private System.Windows.Forms.TextBox imgProcGammaTextBox;
+        private System.Windows.Forms.Label labelBleach;
+        private System.Windows.Forms.TrackBar imgProcBleachSlider;
+        private System.Windows.Forms.TextBox imgProcBleachTextBox;
+        private System.Windows.Forms.Label labelVibrance;
+        private System.Windows.Forms.TrackBar imgProcVibranceSlider;
+        private System.Windows.Forms.TextBox imgProcVibranceTextBox;
+        private System.Windows.Forms.Label labelSnowCover;
+        private System.Windows.Forms.TrackBar imgProcSnowCoverSlider;
+        private System.Windows.Forms.TextBox imgProcSnowCoverTextBox;
         private System.Windows.Forms.Button resetButton;
         private System.Windows.Forms.CheckBox useGeoConvertWrapperCheckBox;
         private System.Windows.Forms.Label label25;
