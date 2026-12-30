@@ -219,7 +219,7 @@ Urban 2*/
         }
 
         /// <summary>
-        /// Prefer the active tile's stitched folder for the current image source and zoom.
+        /// Prefer the active tile's image-source folder so both stitched and geoconvert-raw images are reachable.
         /// Fall back to the tile working folder used by the map right-click, then to the old default.
         /// </summary>
         private string GetOpenImageInitialDirectory()
@@ -244,13 +244,13 @@ Urban 2*/
             }
 
             string tileDirectory = Path.Combine(settings.WorkingDirectory, square.Name);
-            if (settings.OrthophotoSource.HasValue && settings.ZoomLevel.HasValue)
+            if (settings.OrthophotoSource.HasValue)
             {
                 string sourceName = OrthophotoSourceDirectoryName.GetDirectoryName(settings.OrthophotoSource.Value);
-                string stitchedDirectory = Path.Combine(tileDirectory, sourceName, settings.ZoomLevel.Value + "-stitched");
-                if (Directory.Exists(stitchedDirectory))
+                string sourceDirectory = Path.Combine(tileDirectory, sourceName);
+                if (Directory.Exists(sourceDirectory))
                 {
-                    return stitchedDirectory;
+                    return sourceDirectory;
                 }
             }
 

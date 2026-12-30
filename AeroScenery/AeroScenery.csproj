@@ -539,7 +539,6 @@
     <Content Include="Resources\SampleImages\urban3.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <None Include="Resources\US.bmp" />
     <None Include="Resources\se.png" />
     <None Include="Resources\us.png" />
     <None Include="Resources\airport_icon_grey.png" />
@@ -547,7 +546,6 @@
     <None Include="Resources\world_icon.png" />
     <None Include="Resources\world_map.png" />
     <None Include="Resources\socklight.png" />
-    <None Include="Resources\windsock.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\arrow_down.png" />

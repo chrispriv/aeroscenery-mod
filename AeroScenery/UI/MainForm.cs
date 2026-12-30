@@ -22,6 +22,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -3956,53 +3957,60 @@ namespace AeroScenery
             }
         }
 
-        private void showDownloadedAFS2GridSquares()
+        private static readonly FieldInfo OverlayVisibleField =
+            typeof(GMapOverlay).GetField("_isVisibile", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>
+        /// Hides or shows the existing working-tile overlays and refreshes the map once.
+        /// GMap refreshes the whole map whenever an overlay becomes visible.
+        /// </summary>
+        private void SetDownloadedGridSquaresVisible(bool visible)
         {
-            // Shows the “downloaded grid squares” using a loop
-            var keys = this.DownloadedAFS2GridSquares.Keys.ToList();
-            for (int i = 0; i < keys.Count; i++)
+            this.mainMap.HoldInvalidation = true;
+            try
             {
-                var gridSquare = this.DownloadedAFS2GridSquares[keys[i]];
-                if (gridSquare.GMapOverlay != null)
+                foreach (GridSquareViewModel gridSquare in this.DownloadedAFS2GridSquares.Values)
                 {
-                    Invoke(new Action(() =>
+                    GMapOverlay overlay = gridSquare.GMapOverlay;
+                    if (overlay == null || overlay.IsVisibile == visible)
                     {
-                        gridSquare.GMapOverlay.IsVisibile = true;
-                    }));
+                        continue;
+                    }
+
+                    if (OverlayVisibleField != null)
+                    {
+                        OverlayVisibleField.SetValue(overlay, visible);
+                        if (visible)
+                        {
+                            foreach (GMapPolygon polygon in overlay.Polygons)
+                            {
+                                this.mainMap.UpdatePolygonLocalPosition(polygon);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        overlay.IsVisibile = visible;
+                    }
                 }
             }
-        }
-
-        private async void showDownloadedAFS2GridSquaresAgain()
-        {
-            // Shows the “downloaded grid squares” again running a task           
-            await Task.Run(() => showDownloadedAFS2GridSquares());
-
+            finally
+            {
+                this.mainMap.HoldInvalidation = false;
+                this.mainMap.Refresh();
+            }
         }
 
         private void movingMapHideTilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (movingMapHideTilesCheckBox.Checked)
             {
-                //Hides the “downloaded grid squares” using a loop
-                var keys = this.DownloadedAFS2GridSquares.Keys.ToList();
-                for (int i = 0; i < keys.Count; i++)
-                {
-                    var gridSquare = this.DownloadedAFS2GridSquares[keys[i]];
-
-                    if (gridSquare.GMapOverlay != null)
-                    {
-                        gridSquare.GMapOverlay.IsVisibile = false;
-                    }
-                }
-
+                this.SetDownloadedGridSquaresVisible(false);
                 movingMapHideTilesCheckBox.Text = "Show working Tiles";
             }
             else
             {
-                // Shows the “downloaded grid squares”
-                showDownloadedAFS2GridSquaresAgain();
-
+                this.SetDownloadedGridSquaresVisible(true);
                 movingMapHideTilesCheckBox.Text = "Hide working Tiles";
             }
         }
