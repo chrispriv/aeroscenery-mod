@@ -20,6 +20,7 @@ namespace AeroScenery.UI
         // The original preview bitmap without any adjustments.
         // Large stitched images are reduced to a centered 1:1 crop first.
         private Bitmap originalPreviewImage;
+        private ImageProcessingSettings currentImageProcessingSettings;
 
         private const int PreviewCropWidth = 1920;
         private const int PreviewCropHeight = 1440;
@@ -57,6 +58,8 @@ Urban 2*/
 
         public async Task UpdateImage(ImageProcessingSettings imageProcessingSettings)
         {
+            this.currentImageProcessingSettings = imageProcessingSettings;
+
             if (this.originalPreviewImage == null)
             {
                 return;
@@ -183,6 +186,18 @@ Urban 2*/
             {
                 previous.Dispose();
             }
+
+            this.RefreshPreviewFilters();
+        }
+
+        private async void RefreshPreviewFilters()
+        {
+            if (this.currentImageProcessingSettings == null)
+            {
+                return;
+            }
+
+            await this.UpdateImage(this.currentImageProcessingSettings);
         }
 
         private static Bitmap CreatePreviewCrop(Bitmap source)

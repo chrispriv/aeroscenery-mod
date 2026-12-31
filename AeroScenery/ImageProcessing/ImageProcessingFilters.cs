@@ -10,13 +10,11 @@ namespace AeroScenery.ImageProcessing
     {
         public void ApplyFilters(ImageProcessingSettings imageProcessingSettings, Bitmap bitmap)
         {
-            var filters = this.GetFilterList(imageProcessingSettings);
-            this.ApplyFilterList(filters, bitmap);
+            this.ApplyPreviewFilters(imageProcessingSettings, bitmap);
         }
 
         /// <summary>
-        /// Preview chain: brightness, contrast, saturation and RGB, then snow cover, then sharpness and the remaining grade.
-        /// Stitching still uses ApplyFilters until that step is enabled.
+        /// Brightness, contrast, saturation and RGB, then snow cover, then sharpness, gamma, bleach and vibrance.
         /// </summary>
         public void ApplyPreviewFilters(ImageProcessingSettings imageProcessingSettings, Bitmap bitmap)
         {

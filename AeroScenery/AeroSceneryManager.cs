@@ -1428,6 +1428,13 @@ namespace AeroScenery
                     this.settings.GreenAdjustment.GetValueOrDefault(0),
                     this.settings.BlueAdjustment.GetValueOrDefault(0))
                 : "";
+            record.ImageProcessingFilters = imageProcessing
+                ? String.Format(CultureInfo.InvariantCulture, "{0:0.0} / {1:0.0} / {2:0.0} / {3:0.0}",
+                    this.settings.GammaAdjustment.GetValueOrDefault(1.0),
+                    this.settings.BleachAdjustment.GetValueOrDefault(0.0),
+                    this.settings.VibranceAdjustment.GetValueOrDefault(0.0),
+                    this.settings.SnowGroundCover.GetValueOrDefault(0.0))
+                : "";
             record.ShiftCorrection = shiftCorrection ? 1 : 0;
             record.ShiftCorrectionLevel = shiftCorrection
                 ? this.settings.AllowShiftCorrectionLevel

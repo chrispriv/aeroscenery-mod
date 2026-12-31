@@ -1005,7 +1005,7 @@ namespace AeroScenery.UI
 
         private void imgProcSharpessTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 5);
+            this.imgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 10);
         }
 
         private void imgProcRedTextBox_TextChanged(object sender, EventArgs e)

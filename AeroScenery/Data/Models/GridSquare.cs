@@ -21,6 +21,8 @@
         public int ImageProcessing { get; set; }
         public string ImageProcessingParams { get; set; }
         public string ImageProcessingRgb { get; set; }
+        /// <summary>Gamma / Bleach / Vibrance / Snow Cover, stored in compact form.</summary>
+        public string ImageProcessingFilters { get; set; }
         public int OsmDownloaded { get; set; }
         /// <summary>1 = elevation data was downloaded. Green overlay when this is 1 and Fixed is 0.</summary>
         public int ElevationDownloaded { get; set; }

@@ -133,6 +133,7 @@ namespace AeroScenery.Data
                             ImageProcessing=@ImageProcessing,
                             ImageProcessingParams=@ImageProcessingParams,
                             ImageProcessingRgb=@ImageProcessingRgb,
+                            ImageProcessingFilters=@ImageProcessingFilters,
                             ShiftCorrection=@ShiftCorrection,
                             ShiftCorrectionLevel=@ShiftCorrectionLevel
                             WHERE Name=@Name";
@@ -155,6 +156,7 @@ namespace AeroScenery.Data
                                 ImageProcessing=@ImageProcessing,
                                 ImageProcessingParams=@ImageProcessingParams,
                                 ImageProcessingRgb=@ImageProcessingRgb,
+                                ImageProcessingFilters=@ImageProcessingFilters,
                                 ShiftCorrection=@ShiftCorrection,
                                 ShiftCorrectionLevel=@ShiftCorrectionLevel
                                 WHERE Name=@Name";

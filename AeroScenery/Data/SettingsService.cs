@@ -416,7 +416,7 @@ namespace AeroScenery.Data
 
             if (settings.SharpnessAdjustment == null)
                 settings.SharpnessAdjustment = 0;
-            settings.SharpnessAdjustment = Clamp(settings.SharpnessAdjustment.Value, 0, 5);
+            settings.SharpnessAdjustment = Clamp(settings.SharpnessAdjustment.Value, 0, 10);
 
             if (settings.RedAdjustment == null)
                 settings.RedAdjustment = 0;

@@ -265,6 +265,10 @@ namespace AeroScenery.ImageProcessing
                                     imageProcessingSettings.RedAdjustment = settings.RedAdjustment;
                                     imageProcessingSettings.GreenAdjustment = settings.GreenAdjustment;
                                     imageProcessingSettings.BlueAdjustment = settings.BlueAdjustment;
+                                    imageProcessingSettings.GammaAdjustment = settings.GammaAdjustment;
+                                    imageProcessingSettings.BleachAdjustment = settings.BleachAdjustment;
+                                    imageProcessingSettings.VibranceAdjustment = settings.VibranceAdjustment;
+                                    imageProcessingSettings.SnowGroundCover = settings.SnowGroundCover;
 
                                     this.imageProcessingFilters.ApplyFilters(imageProcessingSettings, bitmap);
                                 }

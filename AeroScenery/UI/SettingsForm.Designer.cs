@@ -1359,7 +1359,7 @@
             this.imgProcSharpnessSlider.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.imgProcSharpnessSlider.LargeChange = 1;
             this.imgProcSharpnessSlider.Location = new System.Drawing.Point(488, 108);
-            this.imgProcSharpnessSlider.Maximum = 5;
+            this.imgProcSharpnessSlider.Maximum = 10;
             this.imgProcSharpnessSlider.Name = "imgProcSharpnessSlider";
             this.imgProcSharpnessSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcSharpnessSlider.TabIndex = 7;
@@ -1449,7 +1449,7 @@
             this.imgProcGammaSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcGammaSlider.SmallChange = 1;
             this.imgProcGammaSlider.TabIndex = 35;
-            this.imgProcGammaSlider.TickFrequency = 5;
+            this.imgProcGammaSlider.TickFrequency = 1;
             this.imgProcGammaSlider.Value = 10;
             this.imgProcGammaSlider.ValueChanged += new System.EventHandler(this.ImgProcGammaSlider_ValueChanged);
             // 
@@ -1484,7 +1484,7 @@
             this.imgProcBleachSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcBleachSlider.SmallChange = 1;
             this.imgProcBleachSlider.TabIndex = 38;
-            this.imgProcBleachSlider.TickFrequency = 2;
+            this.imgProcBleachSlider.TickFrequency = 1;
             this.imgProcBleachSlider.ValueChanged += new System.EventHandler(this.ImgProcBleachSlider_ValueChanged);
             // 
             // imgProcBleachTextBox
@@ -1519,7 +1519,7 @@
             this.imgProcVibranceSlider.Size = new System.Drawing.Size(198, 45);
             this.imgProcVibranceSlider.SmallChange = 1;
             this.imgProcVibranceSlider.TabIndex = 41;
-            this.imgProcVibranceSlider.TickFrequency = 5;
+            this.imgProcVibranceSlider.TickFrequency = 1;
             this.imgProcVibranceSlider.ValueChanged += new System.EventHandler(this.ImgProcVibranceSlider_ValueChanged);
             // 
             // imgProcVibranceTextBox
@@ -1553,7 +1553,7 @@
             this.imgProcSnowCoverSlider.Size = new System.Drawing.Size(192, 45);
             this.imgProcSnowCoverSlider.SmallChange = 1;
             this.imgProcSnowCoverSlider.TabIndex = 44;
-            this.imgProcSnowCoverSlider.TickFrequency = 5;
+            this.imgProcSnowCoverSlider.TickFrequency = 1;
             this.imgProcSnowCoverSlider.ValueChanged += new System.EventHandler(this.ImgProcSnowCoverSlider_ValueChanged);
             // 
             // imgProcSnowCoverTextBox

@@ -53,6 +53,9 @@ namespace AeroScenery.Data
                     this.UpgradeToVersion11();
                     break;
                 case 11:
+                    this.UpgradeToVersion12();
+                    break;
+                case 12:
                     break;
             }
         }
@@ -306,6 +309,21 @@ namespace AeroScenery.Data
             }
 
             this.SaveNewSchemaVersion(11);
+            this.UpgradeToVersion12();
+        }
+
+        private void UpgradeToVersion12()
+        {
+            log.Info("Updating database to version 12");
+
+            using (var con = DbConnection())
+            {
+                con.Open();
+                con.Execute(@"ALTER TABLE GridSquares ADD COLUMN ImageProcessingFilters TEXT;");
+                con.Close();
+            }
+
+            this.SaveNewSchemaVersion(12);
         }
 
         private SQLiteConnection DbConnection()

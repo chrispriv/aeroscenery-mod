@@ -19,14 +19,14 @@ namespace AeroScenery.UI
             this.MinimizeBox = false;
             this.ShowInTaskbar = false;
             this.Font = new Font("Segoe UI", 9.75F);
-            this.ClientSize = new Size(378, 344);
+            this.ClientSize = new Size(420, 368);
             this.Padding = new Padding(12);
 
             var layout = new TableLayoutPanel();
             layout.Dock = DockStyle.Fill;
             layout.ColumnCount = 2;
-            layout.RowCount = 14;
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180));
+            layout.RowCount = 15;
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             layout.AutoSize = true;
 
@@ -47,9 +47,11 @@ namespace AeroScenery.UI
                 hasGenerate && record.ImageProcessing == 1 ? Display(record.ImageProcessingParams) : "—");
             this.AddRow(layout, 8, "Red / Green / Blue",
                 hasGenerate && record.ImageProcessing == 1 ? Display(record.ImageProcessingRgb) : "—");
-            this.AddRow(layout, 9, "Shift correction", ShiftText(hasGenerate ? record : null));
-            this.AddRow(layout, 10, "OSM download", YesNo(record != null ? record.OsmDownloaded : 0));
-            this.AddRow(layout, 11, "Elevation data download", YesNo(record != null ? record.ElevationDownloaded : 0));
+            this.AddRow(layout, 9, "Gamma / Bleach / Vibrance / Snow",
+                hasGenerate && record.ImageProcessing == 1 ? Display(record.ImageProcessingFilters) : "—");
+            this.AddRow(layout, 10, "Shift correction", ShiftText(hasGenerate ? record : null));
+            this.AddRow(layout, 11, "OSM download", YesNo(record != null ? record.OsmDownloaded : 0));
+            this.AddRow(layout, 12, "Elevation data download", YesNo(record != null ? record.ElevationDownloaded : 0));
 
             var closeButton = new Button();
             closeButton.Text = "Close";
