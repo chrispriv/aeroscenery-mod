@@ -36,6 +36,7 @@ namespace AeroScenery
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.statusStripLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStripSceneryLabel = new System.Windows.Forms.ToolStripStatusLabel();
+            this.statusStripImageProcessingLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStripElapsedLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.settingsButton = new System.Windows.Forms.ToolStripButton();
@@ -219,6 +220,7 @@ namespace AeroScenery
             this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statusStripLabel1,
             this.statusStripSceneryLabel,
+            this.statusStripImageProcessingLabel,
             this.statusStripElapsedLabel});
             this.statusStrip.Location = new System.Drawing.Point(0, 839);
             this.statusStrip.Name = "statusStrip";
@@ -237,6 +239,13 @@ namespace AeroScenery
             this.statusStripSceneryLabel.Size = new System.Drawing.Size(1569, 17);
             this.statusStripSceneryLabel.Spring = true;
             this.statusStripSceneryLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // statusStripImageProcessingLabel
+            // 
+            this.statusStripImageProcessingLabel.Name = "statusStripImageProcessingLabel";
+            this.statusStripImageProcessingLabel.Size = new System.Drawing.Size(0, 17);
+            this.statusStripImageProcessingLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.statusStripImageProcessingLabel.Visible = false;
             // 
             // statusStripElapsedLabel
             // 
@@ -1006,7 +1015,7 @@ namespace AeroScenery
             this.groupBox2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(16, 336);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(448, 325);
+            this.groupBox2.Size = new System.Drawing.Size(448, 313);
             this.groupBox2.TabIndex = 7;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Actions";
@@ -1752,6 +1761,7 @@ namespace AeroScenery
         private System.Windows.Forms.CheckBox shutdownCheckbox;
         private System.Windows.Forms.ToolStripStatusLabel statusStripLabel1;
         private System.Windows.Forms.ToolStripStatusLabel statusStripSceneryLabel;
+        private System.Windows.Forms.ToolStripStatusLabel statusStripImageProcessingLabel;
         private System.Windows.Forms.ImageList imageList1;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
         private System.Windows.Forms.ToolStripLabel toolStripLabel2;

@@ -945,6 +945,7 @@ namespace AeroScenery
         private void UpdateStatusStrip()
         {
             this.UpdateWorkingSceneryStatus();
+            this.UpdateImageProcessingStatus();
 
             if (this.statusStripSceneryLabel != null)
             {
@@ -981,6 +982,76 @@ namespace AeroScenery
             var settings = AeroSceneryManager.Instance.Settings;
             this.statusStripLabel1.Text = String.Format("Working scenery: {0}",
                 DirectoryHelper.GetWorkingSceneryName(settings));
+        }
+
+        private void UpdateImageProcessingStatus()
+        {
+            if (this.statusStripImageProcessingLabel == null)
+            {
+                return;
+            }
+
+            var settings = AeroSceneryManager.Instance.Settings;
+            if (settings == null || !settings.EnableImageProcessing.GetValueOrDefault(false))
+            {
+                this.statusStripImageProcessingLabel.Visible = false;
+                this.statusStripImageProcessingLabel.Text = "";
+                this.statusStripImageProcessingLabel.ToolTipText = "";
+                return;
+            }
+
+            string text = FormatAdjustedStitchedImageStatus(settings);
+            this.statusStripImageProcessingLabel.Text = text;
+            this.statusStripImageProcessingLabel.ToolTipText = text;
+            this.statusStripImageProcessingLabel.Visible = true;
+        }
+
+        private static string FormatAdjustedStitchedImageStatus(AeroScenery.Common.Settings settings)
+        {
+            var changed = new List<string>();
+            AddChangedInteger(changed, "Brightness", settings.BrightnessAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Contrast", settings.ContrastAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Saturation", settings.SaturationAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Sharpness", settings.SharpnessAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Red", settings.RedAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Green", settings.GreenAdjustment.GetValueOrDefault(0));
+            AddChangedInteger(changed, "Blue", settings.BlueAdjustment.GetValueOrDefault(0));
+            AddChangedTenths(changed, "Gamma", settings.GammaAdjustment.GetValueOrDefault(1.0), 1.0);
+            AddChangedTenths(changed, "Bleach", settings.BleachAdjustment.GetValueOrDefault(0.0), 0.0);
+            AddChangedTenths(changed, "Vibrance", settings.VibranceAdjustment.GetValueOrDefault(0.0), 0.0);
+            AddChangedTenths(changed, "Snow", settings.SnowGroundCover.GetValueOrDefault(0.0), 0.0);
+
+            if (settings.RemoveAlphaChannelAdjustment.GetValueOrDefault(false))
+            {
+                changed.Add("Replace alpha");
+            }
+
+            if (changed.Count == 0)
+            {
+                return "Adjust Stitched Images: on";
+            }
+
+            return "Adjust Stitched Images: " + String.Join(", ", changed);
+        }
+
+        private static void AddChangedInteger(List<string> changed, string name, int value)
+        {
+            if (value == 0)
+            {
+                return;
+            }
+
+            changed.Add(String.Format(CultureInfo.InvariantCulture, "{0} {1:+#;-#;0}", name, value));
+        }
+
+        private static void AddChangedTenths(List<string> changed, string name, double value, double neutral)
+        {
+            if (Math.Abs(value - neutral) <= 0.0001)
+            {
+                return;
+            }
+
+            changed.Add(String.Format(CultureInfo.InvariantCulture, "{0} {1:0.0}", name, value));
         }
 
         private void UpdateToolStrip()
