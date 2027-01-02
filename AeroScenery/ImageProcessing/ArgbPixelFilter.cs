@@ -3,6 +3,7 @@ using AForge.Imaging.Filters;
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 
 namespace AeroScenery.ImageProcessing
 {
@@ -12,6 +13,9 @@ namespace AeroScenery.ImageProcessing
     /// </summary>
     public abstract class ArgbPixelFilter : IInPlaceFilter
     {
+        // Keep each LockBits region small. A full 16896 px stitch canvas is about 1 GB.
+        private const int StripHeight = 128;
+
         public void ApplyInPlace(Bitmap image)
         {
             if (image == null)
@@ -19,37 +23,76 @@ namespace AeroScenery.ImageProcessing
                 throw new ArgumentNullException("image");
             }
 
-            Rectangle rect = new Rectangle(0, 0, image.Width, image.Height);
-            BitmapData data = image.LockBits(rect, ImageLockMode.ReadWrite, image.PixelFormat);
-            try
+            PixelSize(image.PixelFormat);
+
+            for (int y = 0; y < image.Height; y += StripHeight)
             {
-                this.ApplyInPlace(data);
-            }
-            finally
-            {
-                image.UnlockBits(data);
+                int height = Math.Min(StripHeight, image.Height - y);
+                Rectangle rect = new Rectangle(0, y, image.Width, height);
+                BitmapData data = image.LockBits(rect, ImageLockMode.ReadWrite, image.PixelFormat);
+                try
+                {
+                    this.ApplyInPlace(data);
+                }
+                finally
+                {
+                    image.UnlockBits(data);
+                }
             }
         }
 
         public unsafe void ApplyInPlace(BitmapData imageData)
         {
-            int pixelSize = PixelSize(imageData.PixelFormat);
-            byte* basePtr = (byte*)imageData.Scan0;
-
-            for (int y = 0; y < imageData.Height; y++)
+            if (imageData == null)
             {
-                byte* row = basePtr + y * imageData.Stride;
-                for (int x = 0; x < imageData.Width; x++)
+                throw new ArgumentNullException("imageData");
+            }
+
+            if (imageData.Scan0 == IntPtr.Zero)
+            {
+                throw new InvalidOperationException("Image processing could not lock the bitmap bits.");
+            }
+
+            int pixelSize = PixelSize(imageData.PixelFormat);
+            int width = imageData.Width;
+            int height = imageData.Height;
+            int stride = imageData.Stride;
+            int rowBytes = width * pixelSize;
+
+            if (width <= 0 || height <= 0 || rowBytes <= 0 || stride == 0)
+            {
+                return;
+            }
+
+            if (Math.Abs((long)stride) < rowBytes)
+            {
+                throw new InvalidOperationException("Image processing stride is smaller than one pixel row.");
+            }
+
+            byte[] rowBuffer = new byte[rowBytes];
+            byte* scan0 = (byte*)imageData.Scan0;
+            long stride64 = stride;
+
+            for (int y = 0; y < height; y++)
+            {
+                // 64-bit offsets keep large stitch canvases inside the locked bits.
+                // A 32-bit y * stride multiply overflows once the canvas passes 2 GB.
+                IntPtr rowPtr = (IntPtr)(scan0 + (stride64 * y));
+                Marshal.Copy(rowPtr, rowBuffer, 0, rowBytes);
+
+                for (int x = 0; x < width; x++)
                 {
-                    byte* pixel = row + x * pixelSize;
-                    float b = pixel[0] / 255f;
-                    float g = pixel[1] / 255f;
-                    float r = pixel[2] / 255f;
+                    int index = x * pixelSize;
+                    float b = rowBuffer[index] / 255f;
+                    float g = rowBuffer[index + 1] / 255f;
+                    float r = rowBuffer[index + 2] / 255f;
                     this.Transform(ref r, ref g, ref b);
-                    pixel[0] = ToByte(b);
-                    pixel[1] = ToByte(g);
-                    pixel[2] = ToByte(r);
+                    rowBuffer[index] = ToByte(b);
+                    rowBuffer[index + 1] = ToByte(g);
+                    rowBuffer[index + 2] = ToByte(r);
                 }
+
+                Marshal.Copy(rowBuffer, 0, rowPtr, rowBytes);
             }
         }
 
