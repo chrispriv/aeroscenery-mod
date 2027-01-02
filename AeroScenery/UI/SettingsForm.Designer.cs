@@ -282,7 +282,7 @@
             this.afs2UserFolderButton.TabIndex = 11;
             this.afs2UserFolderButton.Text = "...";
             this.afs2UserFolderButton.UseVisualStyleBackColor = true;
-            this.afs2UserFolderButton.Click += new System.EventHandler(this.afsUserFolderButton_Click);
+            this.afs2UserFolderButton.Click += new System.EventHandler(this.AfsUserFolderButton_Click);
             // 
             // afs2UserFolderTextBox
             // 
@@ -310,7 +310,7 @@
             this.fsgWorkingFolderButton.TabIndex = 13;
             this.fsgWorkingFolderButton.Text = "...";
             this.fsgWorkingFolderButton.UseVisualStyleBackColor = true;
-            this.fsgWorkingFolderButton.Click += new System.EventHandler(this.fsgWorkingFolderButton_Click);
+            this.fsgWorkingFolderButton.Click += new System.EventHandler(this.FsgWorkingFolderButton_Click);
             // 
             // fsgWorkingFolderTextBox
             // 
@@ -338,7 +338,7 @@
             this.aerosceneryDatabaseFolderButton.TabIndex = 7;
             this.aerosceneryDatabaseFolderButton.Text = "...";
             this.aerosceneryDatabaseFolderButton.UseVisualStyleBackColor = true;
-            this.aerosceneryDatabaseFolderButton.Click += new System.EventHandler(this.aerosceneryDatabaseFolderButton_Click);
+            this.aerosceneryDatabaseFolderButton.Click += new System.EventHandler(this.AerosceneryDatabaseFolderButton_Click);
             // 
             // workingFolderButton
             // 
@@ -348,7 +348,7 @@
             this.workingFolderButton.TabIndex = 6;
             this.workingFolderButton.Text = "...";
             this.workingFolderButton.UseVisualStyleBackColor = true;
-            this.workingFolderButton.Click += new System.EventHandler(this.workingFolderButton_Click);
+            this.workingFolderButton.Click += new System.EventHandler(this.WorkingFolderButton_Click);
             // 
             // aeroSceneryDatabaseFolderTextBox
             // 
@@ -402,7 +402,7 @@
             this.sdkButton.TabIndex = 8;
             this.sdkButton.Text = "...";
             this.sdkButton.UseVisualStyleBackColor = true;
-            this.sdkButton.Click += new System.EventHandler(this.sdkButton_Click);
+            this.sdkButton.Click += new System.EventHandler(this.SdkButton_Click);
             // 
             // afsSDKFolderTextBox
             // 
@@ -491,7 +491,7 @@
             this.downloadWaitRandomTextBox.Name = "downloadWaitRandomTextBox";
             this.downloadWaitRandomTextBox.Size = new System.Drawing.Size(79, 25);
             this.downloadWaitRandomTextBox.TabIndex = 6;
-            this.downloadWaitRandomTextBox.TextChanged += new System.EventHandler(this.downloadWaitRandomTextBox_TextChanged);
+            this.downloadWaitRandomTextBox.TextChanged += new System.EventHandler(this.DownloadWaitRandomTextBox_TextChanged);
             // 
             // downloadWaitTextBox
             // 
@@ -499,7 +499,7 @@
             this.downloadWaitTextBox.Name = "downloadWaitTextBox";
             this.downloadWaitTextBox.Size = new System.Drawing.Size(79, 25);
             this.downloadWaitTextBox.TabIndex = 5;
-            this.downloadWaitTextBox.TextChanged += new System.EventHandler(this.downloadWaitTextBox_TextChanged);
+            this.downloadWaitTextBox.TextChanged += new System.EventHandler(this.DownloadWaitTextBox_TextChanged);
             // 
             // label5
             // 
@@ -568,7 +568,7 @@
             this.closeButton.TabIndex = 10;
             this.closeButton.Text = "Cancel";
             this.closeButton.UseVisualStyleBackColor = true;
-            this.closeButton.Click += new System.EventHandler(this.closeButton_Click);
+            this.closeButton.Click += new System.EventHandler(this.CloseButton_Click);
             // 
             // okButton
             // 
@@ -580,7 +580,7 @@
             this.okButton.TabIndex = 11;
             this.okButton.Text = "OK";
             this.okButton.UseVisualStyleBackColor = true;
-            this.okButton.Click += new System.EventHandler(this.okButton_Click);
+            this.okButton.Click += new System.EventHandler(this.OkButton_Click);
             // 
             // groupBox3
             // 
@@ -622,7 +622,7 @@
             this.maxTilesPerStitchedImageTextBox.Name = "maxTilesPerStitchedImageTextBox";
             this.maxTilesPerStitchedImageTextBox.Size = new System.Drawing.Size(79, 25);
             this.maxTilesPerStitchedImageTextBox.TabIndex = 9;
-            this.maxTilesPerStitchedImageTextBox.TextChanged += new System.EventHandler(this.maxTilesPerStitchedImageTextBox_TextChanged);
+            this.maxTilesPerStitchedImageTextBox.TextChanged += new System.EventHandler(this.MaxTilesPerStitchedImageTextBox_TextChanged);
             // 
             // label12
             // 
@@ -702,7 +702,7 @@
             0,
             0,
             0});
-            this.converterThreadsNumeric.ValueChanged += new System.EventHandler(this.converterThreadsNumeric_ValueChanged);
+            this.converterThreadsNumeric.ValueChanged += new System.EventHandler(this.ConverterThreadsNumeric_ValueChanged);
             // 
             // converterThreadsAutoButton
             // 
@@ -712,7 +712,7 @@
             this.converterThreadsAutoButton.TabIndex = 24;
             this.converterThreadsAutoButton.Text = "Automatic";
             this.converterThreadsAutoButton.UseVisualStyleBackColor = true;
-            this.converterThreadsAutoButton.Click += new System.EventHandler(this.converterThreadsAutoButton_Click);
+            this.converterThreadsAutoButton.Click += new System.EventHandler(this.ConverterThreadsAutoButton_Click);
             // 
             // converterThreadsInfoLabel
             // 
@@ -754,7 +754,7 @@
             this.getAeroflySdkLinkLabel.TabIndex = 26;
             this.getAeroflySdkLinkLabel.TabStop = true;
             this.getAeroflySdkLinkLabel.Text = "Get Aerofly FS2 SDK";
-            this.getAeroflySdkLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.getAeroflySdkLinkLabel_LinkClicked);
+            this.getAeroflySdkLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.GetAeroflySdkLinkLabel_LinkClicked);
             // 
             // useBuiltInConverterRadioButton
             // 
@@ -944,7 +944,7 @@
             this.createUSGSAccountLinkLabel.TabIndex = 15;
             this.createUSGSAccountLinkLabel.TabStop = true;
             this.createUSGSAccountLinkLabel.Text = "Create a USGS Account";
-            this.createUSGSAccountLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.createUSGSAccountLinkLabel_LinkClicked);
+            this.createUSGSAccountLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.CreateUSGSAccountLinkLabel_LinkClicked);
             // 
             // usgsPasswordTextBox
             // 
@@ -1196,8 +1196,8 @@
             this.imgProcBlueTextBox.TabIndex = 22;
             this.imgProcBlueTextBox.Text = "0";
             this.imgProcBlueTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcBlueTextBox.TextChanged += new System.EventHandler(this.imgProcBlueTextBox_TextChanged);
-            this.imgProcBlueTextBox.Leave += new System.EventHandler(this.imgProcBlueTextBox_Leave);
+            this.imgProcBlueTextBox.TextChanged += new System.EventHandler(this.ImgProcBlueTextBox_TextChanged);
+            this.imgProcBlueTextBox.Leave += new System.EventHandler(this.ImgProcBlueTextBox_Leave);
             // 
             // imgProcGreenTextBox
             // 
@@ -1208,8 +1208,8 @@
             this.imgProcGreenTextBox.TabIndex = 21;
             this.imgProcGreenTextBox.Text = "0";
             this.imgProcGreenTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcGreenTextBox.TextChanged += new System.EventHandler(this.imgProcGreenTextBox_TextChanged);
-            this.imgProcGreenTextBox.Leave += new System.EventHandler(this.imgProcGreenTextBox_Leave);
+            this.imgProcGreenTextBox.TextChanged += new System.EventHandler(this.ImgProcGreenTextBox_TextChanged);
+            this.imgProcGreenTextBox.Leave += new System.EventHandler(this.ImgProcGreenTextBox_Leave);
             // 
             // imgProcRedTextBox
             // 
@@ -1220,8 +1220,8 @@
             this.imgProcRedTextBox.TabIndex = 20;
             this.imgProcRedTextBox.Text = "0";
             this.imgProcRedTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcRedTextBox.TextChanged += new System.EventHandler(this.imgProcRedTextBox_TextChanged);
-            this.imgProcRedTextBox.Leave += new System.EventHandler(this.imgProcRedTextBox_Leave);
+            this.imgProcRedTextBox.TextChanged += new System.EventHandler(this.ImgProcRedTextBox_TextChanged);
+            this.imgProcRedTextBox.Leave += new System.EventHandler(this.ImgProcRedTextBox_Leave);
             // 
             // imgProcSharpnessTextBox
             // 
@@ -1232,8 +1232,8 @@
             this.imgProcSharpnessTextBox.TabIndex = 19;
             this.imgProcSharpnessTextBox.Text = "0";
             this.imgProcSharpnessTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcSharpnessTextBox.TextChanged += new System.EventHandler(this.imgProcSharpessTextBox_TextChanged);
-            this.imgProcSharpnessTextBox.Leave += new System.EventHandler(this.imgProcSharpessTextBox_Leave);
+            this.imgProcSharpnessTextBox.TextChanged += new System.EventHandler(this.ImgProcSharpessTextBox_TextChanged);
+            this.imgProcSharpnessTextBox.Leave += new System.EventHandler(this.ImgProcSharpessTextBox_Leave);
             // 
             // imgProcSaturationTextBox
             // 
@@ -1244,8 +1244,8 @@
             this.imgProcSaturationTextBox.TabIndex = 18;
             this.imgProcSaturationTextBox.Text = "0";
             this.imgProcSaturationTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcSaturationTextBox.TextChanged += new System.EventHandler(this.imgProcSaturationTextBox_TextChanged);
-            this.imgProcSaturationTextBox.Leave += new System.EventHandler(this.imgProcSaturationTextBox_Leave);
+            this.imgProcSaturationTextBox.TextChanged += new System.EventHandler(this.ImgProcSaturationTextBox_TextChanged);
+            this.imgProcSaturationTextBox.Leave += new System.EventHandler(this.ImgProcSaturationTextBox_Leave);
             // 
             // imgProcContrastTextBox
             // 
@@ -1256,8 +1256,8 @@
             this.imgProcContrastTextBox.TabIndex = 17;
             this.imgProcContrastTextBox.Text = "0";
             this.imgProcContrastTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcContrastTextBox.TextChanged += new System.EventHandler(this.imgProcContrastTextBox_TextChanged);
-            this.imgProcContrastTextBox.Leave += new System.EventHandler(this.imgProcContrastTextBox_Leave);
+            this.imgProcContrastTextBox.TextChanged += new System.EventHandler(this.ImgProcContrastTextBox_TextChanged);
+            this.imgProcContrastTextBox.Leave += new System.EventHandler(this.ImgProcContrastTextBox_Leave);
             // 
             // imgProcBrightnessTextBox
             // 
@@ -1268,8 +1268,8 @@
             this.imgProcBrightnessTextBox.TabIndex = 16;
             this.imgProcBrightnessTextBox.Text = "0";
             this.imgProcBrightnessTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcBrightnessTextBox.TextChanged += new System.EventHandler(this.imgProcBrightnessTextBox_TextChanged);
-            this.imgProcBrightnessTextBox.Leave += new System.EventHandler(this.imgProcBrightnessTextBox_Leave);
+            this.imgProcBrightnessTextBox.TextChanged += new System.EventHandler(this.ImgProcBrightnessTextBox_TextChanged);
+            this.imgProcBrightnessTextBox.Leave += new System.EventHandler(this.ImgProcBrightnessTextBox_Leave);
             // 
             // imageProcessingEnabledCheckBox
             // 
@@ -1280,7 +1280,7 @@
             this.imageProcessingEnabledCheckBox.TabIndex = 15;
             this.imageProcessingEnabledCheckBox.Text = "Adjust Stitched Images\r\n";
             this.imageProcessingEnabledCheckBox.UseVisualStyleBackColor = true;
-            this.imageProcessingEnabledCheckBox.CheckedChanged += new System.EventHandler(this.imageProcessingEnabledCheckBox_CheckedChanged);
+            this.imageProcessingEnabledCheckBox.CheckedChanged += new System.EventHandler(this.ImageProcessingEnabledCheckBox_CheckedChanged);
             // 
             // label24
             // 
@@ -1462,8 +1462,8 @@
             this.imgProcGammaTextBox.TabIndex = 36;
             this.imgProcGammaTextBox.Text = "1.0";
             this.imgProcGammaTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcGammaTextBox.TextChanged += new System.EventHandler(this.imgProcGammaTextBox_TextChanged);
-            this.imgProcGammaTextBox.Leave += new System.EventHandler(this.imgProcGammaTextBox_Leave);
+            this.imgProcGammaTextBox.TextChanged += new System.EventHandler(this.ImgProcGammaTextBox_TextChanged);
+            this.imgProcGammaTextBox.Leave += new System.EventHandler(this.ImgProcGammaTextBox_Leave);
             // 
             // labelBleach
             // 
@@ -1496,8 +1496,8 @@
             this.imgProcBleachTextBox.TabIndex = 39;
             this.imgProcBleachTextBox.Text = "0.0";
             this.imgProcBleachTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcBleachTextBox.TextChanged += new System.EventHandler(this.imgProcBleachTextBox_TextChanged);
-            this.imgProcBleachTextBox.Leave += new System.EventHandler(this.imgProcBleachTextBox_Leave);
+            this.imgProcBleachTextBox.TextChanged += new System.EventHandler(this.ImgProcBleachTextBox_TextChanged);
+            this.imgProcBleachTextBox.Leave += new System.EventHandler(this.ImgProcBleachTextBox_Leave);
             // 
             // labelVibrance
             // 
@@ -1531,8 +1531,8 @@
             this.imgProcVibranceTextBox.TabIndex = 42;
             this.imgProcVibranceTextBox.Text = "0.0";
             this.imgProcVibranceTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcVibranceTextBox.TextChanged += new System.EventHandler(this.imgProcVibranceTextBox_TextChanged);
-            this.imgProcVibranceTextBox.Leave += new System.EventHandler(this.imgProcVibranceTextBox_Leave);
+            this.imgProcVibranceTextBox.TextChanged += new System.EventHandler(this.ImgProcVibranceTextBox_TextChanged);
+            this.imgProcVibranceTextBox.Leave += new System.EventHandler(this.ImgProcVibranceTextBox_Leave);
             // 
             // labelSnowCover
             // 
@@ -1565,8 +1565,8 @@
             this.imgProcSnowCoverTextBox.TabIndex = 45;
             this.imgProcSnowCoverTextBox.Text = "0.0";
             this.imgProcSnowCoverTextBox.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.imgProcSnowCoverTextBox.TextChanged += new System.EventHandler(this.imgProcSnowCoverTextBox_TextChanged);
-            this.imgProcSnowCoverTextBox.Leave += new System.EventHandler(this.imgProcSnowCoverTextBox_Leave);
+            this.imgProcSnowCoverTextBox.TextChanged += new System.EventHandler(this.ImgProcSnowCoverTextBox_TextChanged);
+            this.imgProcSnowCoverTextBox.Leave += new System.EventHandler(this.ImgProcSnowCoverTextBox_Leave);
             // 
             // showPreviewWindowButton
             // 
@@ -1615,7 +1615,7 @@
             this.linkLabel6.TabIndex = 15;
             this.linkLabel6.TabStop = true;
             this.linkLabel6.Text = "Get a Carto Basemaps API Key";
-            this.linkLabel6.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel6_LinkClicked);
+            this.linkLabel6.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinkLabel6_LinkClicked);
             // 
             // cartodbKeyTextBox
             // 
@@ -1838,7 +1838,7 @@
             this.qgisFolderButton.TabIndex = 28;
             this.qgisFolderButton.Text = "...";
             this.qgisFolderButton.UseVisualStyleBackColor = true;
-            this.qgisFolderButton.Click += new System.EventHandler(this.qgisFolderButton_Click);
+            this.qgisFolderButton.Click += new System.EventHandler(this.QgisFolderButton_Click);
             // 
             // qgisFolderTextBox
             // 

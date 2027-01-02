@@ -145,18 +145,18 @@ namespace AeroScenery.Controls
                 throw new ArgumentException("Invalid number of buttons. Must be between 1 and 3.");
 
             //---- Set Button 1
-            m_minButtonRowWidth += setButtonParams(btn1, names[0], def == 1 ? 1 : 2, results[0]);
+            m_minButtonRowWidth += SetButtonParams(btn1, names[0], def == 1 ? 1 : 2, results[0]);
 
             //---- Set Button 2
             if (count > 1)
             {
-                m_minButtonRowWidth += setButtonParams(btn2, names[1], def == 2 ? 1 : 3, results[1]) + BUTTON_SPACE;
+                m_minButtonRowWidth += SetButtonParams(btn2, names[1], def == 2 ? 1 : 3, results[1]) + BUTTON_SPACE;
             }
 
             //---- Set Button 3
             if (count > 2)
             {
-                m_minButtonRowWidth += setButtonParams(btn3, names[2], def == 3 ? 1 : 4, results[2]) + BUTTON_SPACE;
+                m_minButtonRowWidth += SetButtonParams(btn3, names[2], def == 3 ? 1 : 4, results[2]) + BUTTON_SPACE;
             }
 
         }
@@ -179,7 +179,7 @@ namespace AeroScenery.Controls
         /// <param name="tab">TabIndex of the button.</param>
         /// <param name="dr">DialogResult of the button.</param>
         /// <returns>Width of the button.</returns>
-        static int setButtonParams(Button btn, string text, int tab, DialogResult dr)
+        static int SetButtonParams(Button btn, string text, int tab, DialogResult dr)
         {
             btn.Text = text;
             btn.Visible = true;
@@ -199,9 +199,9 @@ namespace AeroScenery.Controls
 
             m_minButtonRowWidth += 2 * FORM_X_MARGIN; //add margin to the ends
 
-            this.setDialogSize();
+            this.SetDialogSize();
 
-            this.setButtonRowLocations();
+            this.SetButtonRowLocations();
 
         }
 
@@ -214,7 +214,7 @@ namespace AeroScenery.Controls
         /// <summary>
         /// Auto fits the dialog box to fit the text and the buttons.
         /// </summary>
-        void setDialogSize()
+        void SetDialogSize()
         {
             int requiredWidth = this.messageLbl.Location.X + this.messageLbl.Size.Width + FORM_X_MARGIN;
             requiredWidth = requiredWidth > m_minButtonRowWidth ? requiredWidth : m_minButtonRowWidth;
@@ -237,7 +237,7 @@ namespace AeroScenery.Controls
         /// <summary>
         /// Sets the buttons and checkboxe location.
         /// </summary>
-        void setButtonRowLocations()
+        void SetButtonRowLocations()
         {
             int formWidth = this.ClientRectangle.Width;
 
@@ -301,7 +301,7 @@ namespace AeroScenery.Controls
             }
         }
 
-        private void btn_Click(object sender, EventArgs e)
+        private void Btn_Click(object sender, EventArgs e)
         {
             if (sender == btn1)
                 this.m_result = DialogBoxResult.Button1;

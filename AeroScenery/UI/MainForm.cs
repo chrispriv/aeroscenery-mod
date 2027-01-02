@@ -469,7 +469,7 @@ namespace AeroScenery
 
             // Zoom Level
             this.zoomLevelTrackBar.Value = settings.ZoomLevel.Value;
-            this.setZoomLevelLabelText();
+            this.SetZoomLevelLabelText();
 
 
             // AFS Levels To Generate
@@ -655,7 +655,7 @@ namespace AeroScenery
                     break;
                 case MainFormSideTab.Elevation:
 
-                    movingMapStartStopButton_Click(this, e);
+                    MovingMapStartStopButton_Click(this, e);
                     break;
             }
 
@@ -1179,7 +1179,7 @@ namespace AeroScenery
             return gridSquare != null && gridSquare.ElevationDownloaded == 1 && gridSquare.Fixed == 0;
         }
 
-        private void settingsButton_Click(object sender, EventArgs e)
+        private void SettingsButton_Click(object sender, EventArgs e)
         {
             var settingsForm = new SettingsForm();
 
@@ -1208,7 +1208,7 @@ namespace AeroScenery
             {
                 this.fixMissingTilesCheckBox.Checked = false;
             }   
-            fixMissingTiles_CheckedChanged(this.fixMissingTilesCheckBox, EventArgs.Empty);
+            FixMissingTiles_CheckedChanged(this.fixMissingTilesCheckBox, EventArgs.Empty);
 
             this.waterMaskingCheckBox.Visible =
                 settings.WaterMaskingEnable.Value;
@@ -1216,7 +1216,7 @@ namespace AeroScenery
             {
                 this.waterMaskingCheckBox.Checked = false;
             }
-            waterMaskingCheckBox_CheckedChanged(this.waterMaskingCheckBox, EventArgs.Empty);
+            WaterMaskingCheckBox_CheckedChanged(this.waterMaskingCheckBox, EventArgs.Empty);
 
             this.allowShiftCorrectionCheckBox.Visible =
                 settings.AllowShiftCorrectionEnable.Value;
@@ -1225,7 +1225,7 @@ namespace AeroScenery
             {
                 this.allowShiftCorrectionCheckBox.Checked = false;
             }
-            allowShiftCorrectionCheckBox_CheckedChanged(this.fixMissingTilesCheckBox, EventArgs.Empty);
+            AllowShiftCorrectionCheckBox_CheckedChanged(this.fixMissingTilesCheckBox, EventArgs.Empty);
 
             this.shiftCorrectionLevel.Visible =
                 settings.AllowShiftCorrectionEnable.Value;
@@ -1233,7 +1233,7 @@ namespace AeroScenery
             {
                 this.shiftCorrectionLevel.Value = 0;
             }
-            shiftCorrectionLevel_ValueChanged(this.shiftCorrectionLevel, EventArgs.Empty);
+            ShiftCorrectionLevel_ValueChanged(this.shiftCorrectionLevel, EventArgs.Empty);
 
             this.downloadOsmDataCheckBox.Visible =
                 settings.DownloadOSMDataEnable.Value;
@@ -1241,7 +1241,7 @@ namespace AeroScenery
             {
                 this.downloadOsmDataCheckBox.Checked = false;
             }
-            downloadOsmDataCheckBox_CheckedChanged(this.downloadOsmDataCheckBox, EventArgs.Empty);
+            DownloadOsmDataCheckBox_CheckedChanged(this.downloadOsmDataCheckBox, EventArgs.Empty);
 
             if (settings.OpenTopographyApiKey == "")
             {
@@ -1253,7 +1253,7 @@ namespace AeroScenery
             {
                 this.downloadElevationDataCheckBox.Visible = true;
             }
-            downloadElevationDataCheckBox_CheckedChanged(this.downloadElevationDataCheckBox, EventArgs.Empty);
+            DownloadElevationDataCheckBox_CheckedChanged(this.downloadElevationDataCheckBox, EventArgs.Empty);
             this.UpdateBuiltInElevationUi();
 
             this.UpdateDownloadProgressBarsFromSettings();
@@ -1449,7 +1449,7 @@ namespace AeroScenery
             }
         }
 
-        private void convertTargetComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void ConvertTargetComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!this.uiSetFromSettings)
             {
@@ -1733,7 +1733,7 @@ namespace AeroScenery
             }
         }
 
-        private void mainMap_DoubleClick(object sender, EventArgs e)
+        private void MainMap_DoubleClick(object sender, EventArgs e)
         {
             var evt = (MouseEventArgs)e;
             this.mapMouseDownLocation = null;
@@ -1759,7 +1759,7 @@ namespace AeroScenery
             }
         }
 
-        private void openInGoogleMapsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OpenInGoogleMapsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (this.SelectedAFS2GridSquare != null)
             {
@@ -1777,7 +1777,7 @@ namespace AeroScenery
             }
         }
 
-        private void openInBingMApsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OpenInBingMApsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (this.SelectedAFS2GridSquare != null)
             {
@@ -1795,7 +1795,7 @@ namespace AeroScenery
             }
         }
         // Additional "Open in Map" type for Google Earth (Web-version only)
-        private void openInGoogleEarthToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OpenInGoogleEarthToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (this.SelectedAFS2GridSquare != null)
             {
@@ -1814,7 +1814,7 @@ namespace AeroScenery
         }
 
 
-        private void openImageFolderToolstripButton_Click(object sender, EventArgs e)
+        private void OpenImageFolderToolstripButton_Click(object sender, EventArgs e)
         {
             this.ShowGridSquareInfo(this.SelectedAFS2GridSquare);
         }
@@ -1849,7 +1849,7 @@ namespace AeroScenery
             }
         }
 
-        private async void deleteImagesToolStripButton_ClickAsync(object sender, EventArgs e)
+        private async void DeleteImagesToolStripButton_ClickAsync(object sender, EventArgs e)
         {
             if (this.SelectedAFS2GridSquare != null)
             {
@@ -1893,7 +1893,7 @@ namespace AeroScenery
             }
         }
 
-        private void imageSourceComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void ImageSourceComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (this.uiSetFromSettings)
             {
@@ -1905,7 +1905,7 @@ namespace AeroScenery
 
         }
 
-        private void actionSetComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        private void ActionSetComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (this.uiSetFromSettings)
             {
@@ -1928,7 +1928,7 @@ namespace AeroScenery
 
         }
 
-        private void setZoomLevelLabelText()
+        private void SetZoomLevelLabelText()
         {
             double metersPerPixel = 0;
 
@@ -1966,14 +1966,14 @@ namespace AeroScenery
             this.zoomLevelLabel.Text = String.Format("{0} - {1} meters/pixel", this.zoomLevelTrackBar.Value, metersPerPixel.ToString("0.000"));
         }
 
-        private void zoomLevelTrackBar_Scroll(object sender, EventArgs e)
+        private void ZoomLevelTrackBar_Scroll(object sender, EventArgs e)
         {
-            this.setZoomLevelLabelText();
+            this.SetZoomLevelLabelText();
             AeroSceneryManager.Instance.Settings.ZoomLevel = this.zoomLevelTrackBar.Value;
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void gridSquareLevelsCheckBoxList_ItemCheck(object sender, ItemCheckEventArgs e)
+        private void GridSquareLevelsCheckBoxList_ItemCheck(object sender, ItemCheckEventArgs e)
         {
             if (uiSetFromSettings && processCheckBoxListEvents)
             {
@@ -2019,7 +2019,7 @@ namespace AeroScenery
 
         }
 
-        private void downloadImageTileCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void DownloadImageTileCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (downloadImageTileCheckBox.Checked)
             {
@@ -2033,7 +2033,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void fixMissingTiles_CheckedChanged(object sender, EventArgs e)
+        private void FixMissingTiles_CheckedChanged(object sender, EventArgs e)
         {
             if (fixMissingTilesCheckBox.Checked)
             {
@@ -2047,7 +2047,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void stitchImageTilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void StitchImageTilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (stitchImageTilesCheckBox.Checked)
             {
@@ -2061,7 +2061,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void waterMaskingCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void WaterMaskingCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (waterMaskingCheckBox.Checked)
             {
@@ -2075,7 +2075,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void allowShiftCorrectionCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void AllowShiftCorrectionCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (allowShiftCorrectionCheckBox.Checked)
             {
@@ -2091,14 +2091,14 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void shiftCorrectionLevel_ValueChanged(object sender, EventArgs e)
+        private void ShiftCorrectionLevel_ValueChanged(object sender, EventArgs e)
         {
             AeroSceneryManager.Instance.Settings.AllowShiftCorrectionLevel = (int)shiftCorrectionLevel.Value;
 
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void generateAFSFilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void GenerateAFSFilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (generateAFSFilesCheckBox.Checked)
             {
@@ -2112,13 +2112,13 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void copySceneryToFsgCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void CopySceneryToFsgCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             AeroSceneryManager.Instance.Settings.CopySceneryToFsgWorkingFolder = this.copySceneryToFsgCheckBox.Checked;
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void runGeoConvertCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void RunGeoConvertCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (runGeoConvertCheckBox.Checked)
             {
@@ -2134,7 +2134,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void installSceneryIntoAFSCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void InstallSceneryIntoAFSCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (installSceneryIntoAFSCheckBox.Checked)
             {
@@ -2165,7 +2165,7 @@ namespace AeroScenery
             }
         }
 
-        private void downloadOsmDataCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void DownloadOsmDataCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (downloadOsmDataCheckBox.Checked)
             {
@@ -2178,7 +2178,7 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void downloadElevationDataCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void DownloadElevationDataCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (downloadElevationDataCheckBox.Checked)
             {
@@ -2192,13 +2192,13 @@ namespace AeroScenery
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void runBuiltInElevationConverterCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void RunBuiltInElevationConverterCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             AeroSceneryManager.Instance.Settings.RunBuiltInElevationConverter = this.runBuiltInElevationConverterCheckBox.Checked;
             AeroSceneryManager.Instance.SaveSettings();
         }
 
-        private void helpToolStripButton_Click(object sender, EventArgs e)
+        private void HelpToolStripButton_Click(object sender, EventArgs e)
         {
             var url = "https://github.com/chrispriv/aeroscenery-mod";
             System.Diagnostics.Process.Start(url);
@@ -2370,7 +2370,7 @@ namespace AeroScenery
             }
         }
 
-        private void resetSquareToolStripButton_Click(object sender, EventArgs e)
+        private void ResetSquareToolStripButton_Click(object sender, EventArgs e)
         {
             var messageBox = new CustomMessageBox("Are you sure you want to reset the downloaded status of this grid square? (No files will be deleted).",
                 "AeroScenery",
@@ -2444,7 +2444,7 @@ namespace AeroScenery
             this.UnlockUI();
         }
 
-        private void gridSquareSelectionSizeToolstripCombo_SelectedIndexChanged(object sender, EventArgs e)
+        private void GridSquareSelectionSizeToolstripCombo_SelectedIndexChanged(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
 
@@ -2545,7 +2545,7 @@ namespace AeroScenery
             this.UpdateBuiltInElevationUi();
         }
 
-        private void sideTabControl_SelectedIndexChanged(object sender, EventArgs e)
+        private void SideTabControl_SelectedIndexChanged(object sender, EventArgs e)
         {
             switch (this.sideTabControl.SelectedIndex)
             {
@@ -2792,7 +2792,7 @@ namespace AeroScenery
             }
         }
 
-        private void showAirportsToolstripButton_Click(object sender, EventArgs e)
+        private void ShowAirportsToolstripButton_Click(object sender, EventArgs e)
         {
             // We need to hide airports
             if (AeroSceneryManager.Instance.Settings.ShowAirports.GetValueOrDefault())
@@ -2811,7 +2811,7 @@ namespace AeroScenery
             }
         }
 
-        private void showStreamedCoverageToolstripButton_Click(object sender, EventArgs e)
+        private void ShowStreamedCoverageToolstripButton_Click(object sender, EventArgs e)
         {
             if (this.streamedCoverageVisible)
             {
@@ -3067,7 +3067,7 @@ namespace AeroScenery
             this.mainMap.Overlays.Add(overlay);
         }
 
-        private void mapTypeToolStripDropDown_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        private void MapTypeToolStripDropDown_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
             switch (e.ClickedItem.Tag)
             {
@@ -3139,17 +3139,17 @@ namespace AeroScenery
             }
         }
 
-        private void afsLevelsCheckBoxList_SelectedIndexChanged(object sender, EventArgs e)
+        private void AfsLevelsCheckBoxList_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }
 
-        private void afsLevelsCheckBoxList_Leave(object sender, EventArgs e)
+        private void AfsLevelsCheckBoxList_Leave(object sender, EventArgs e)
         {
             this.afsLevelsCheckBoxList.ClearSelected();
         }
 
-        private void sideTabControl_Selecting(object sender, TabControlCancelEventArgs e)
+        private void SideTabControl_Selecting(object sender, TabControlCancelEventArgs e)
         {
             // Prevent users returning to the map page if actions are running
             if (actionsRunning)
@@ -3292,22 +3292,22 @@ namespace AeroScenery
             }
         }
 
-        private void openMapToolStripDropDownButton_Click(object sender, EventArgs e)
+        private void OpenMapToolStripDropDownButton_Click(object sender, EventArgs e)
         {
 
         }
-        private void copyToClipboardToolStripButton_Click(object sender, EventArgs e)
+        private void CopyToClipboardToolStripButton_Click(object sender, EventArgs e)
         {
             Clipboard.SetData(DataFormats.Text, (Object)gridSquareBoundaryBox.Text);
 
         }
 
-        private void versionToolStripLabel_Click(object sender, EventArgs e)
+        private void VersionToolStripLabel_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void openUserFolderToolstripButton_Click(object sender, EventArgs e)
+        private void OpenUserFolderToolstripButton_Click(object sender, EventArgs e)
         {
             if (AeroSceneryManager.Instance.Settings.AFS2UserDirectory != null)
             {
@@ -3331,7 +3331,7 @@ namespace AeroScenery
             }
         }
 
-        private void toolStripSearchTileButton_Click(object sender, EventArgs e)
+        private void ToolStripSearchTileButton_Click(object sender, EventArgs e)
         {
             string inputBoxText = "";
             if (CustomeInputBox.InputBox("Tile/ Location Search", "Tile or Location (e.g. '8500_a500' or 'Paris, France'):", ref inputBoxText) == DialogResult.OK)
@@ -3415,7 +3415,7 @@ namespace AeroScenery
             this.mainMap.Zoom = 12;
         }
 
-        private void mainMap_Load(object sender, EventArgs e)
+        private void MainMap_Load(object sender, EventArgs e)
         {
 
         }
@@ -3900,7 +3900,7 @@ namespace AeroScenery
         }
 
 
-        private void movingMapStartStopButton_Click(object sender, EventArgs e)
+        private void MovingMapStartStopButton_Click(object sender, EventArgs e)
         {
             if (this.ActionsRunning == false) //Start
             {
@@ -3995,7 +3995,7 @@ namespace AeroScenery
             }
         }
 
-        private void movingMapTraceFlightCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void MovingMapTraceFlightCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (movingMapTraceFlightCheckBox.Checked)
             {
@@ -4072,7 +4072,7 @@ namespace AeroScenery
             }
         }
 
-        private void movingMapHideTilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void MovingMapHideTilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (movingMapHideTilesCheckBox.Checked)
             {
@@ -4087,7 +4087,7 @@ namespace AeroScenery
         }
 
 
-        private void movingMapHelpImage_Click(object sender, EventArgs e)
+        private void MovingMapHelpImage_Click(object sender, EventArgs e)
         {
             string GetLocalIPAddress()
             {
@@ -4202,7 +4202,7 @@ namespace AeroScenery
             }
         }
 
-        private void panel3DRadioButtonHUD_CheckedChanged(object sender, EventArgs e)
+        private void Panel3DRadioButtonHUD_CheckedChanged(object sender, EventArgs e)
         {
             if (panel3DRadioButtonUDP.Checked)
             { 

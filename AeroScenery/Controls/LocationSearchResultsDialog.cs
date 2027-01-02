@@ -49,7 +49,7 @@ namespace AeroScenery.Controls
             {
                 this.resultsListBox.SelectedIndex = 0;
             }
-            this.resultsListBox.DoubleClick += this.resultsListBox_DoubleClick;
+            this.resultsListBox.DoubleClick += this.ResultsListBox_DoubleClick;
 
             this.okButton = new Button();
             this.okButton.Text = "OK";
@@ -69,7 +69,7 @@ namespace AeroScenery.Controls
             this.Controls.Add(this.cancelButton);
         }
 
-        private void resultsListBox_DoubleClick(object sender, EventArgs e)
+        private void ResultsListBox_DoubleClick(object sender, EventArgs e)
         {
             if (this.resultsListBox.SelectedIndex >= 0)
             {

@@ -76,7 +76,7 @@
             this.imageTileCountLabel.Size = new System.Drawing.Size(108, 17);
             this.imageTileCountLabel.TabIndex = 4;
             this.imageTileCountLabel.Text = "- of - Image Tiles";
-            this.imageTileCountLabel.Click += new System.EventHandler(this.label3_Click);
+            this.imageTileCountLabel.Click += new System.EventHandler(this.Label3_Click);
             
             // 
             // downloadThreadNumberLabel
@@ -87,7 +87,7 @@
             this.downloadThreadNumberLabel.Size = new System.Drawing.Size(30, 21);
             this.downloadThreadNumberLabel.TabIndex = 5;
             this.downloadThreadNumberLabel.Text = "1";
-            this.downloadThreadNumberLabel.Click += new System.EventHandler(this.label4_Click);
+            this.downloadThreadNumberLabel.Click += new System.EventHandler(this.Label4_Click);
 
             // 
             // DownloadThreadProgressControl

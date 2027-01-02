@@ -61,7 +61,7 @@
             this.mapImageTilesCheckBox.TabIndex = 1;
             this.mapImageTilesCheckBox.Text = "Map Image Tiles";
             this.mapImageTilesCheckBox.UseVisualStyleBackColor = true;
-            this.mapImageTilesCheckBox.CheckedChanged += new System.EventHandler(this.mapImageTilesCheckBox_CheckedChanged);
+            this.mapImageTilesCheckBox.CheckedChanged += new System.EventHandler(this.MapImageTilesCheckBox_CheckedChanged);
             // 
             // stitchedImagesCheckBox
             // 
@@ -73,7 +73,7 @@
             this.stitchedImagesCheckBox.TabIndex = 2;
             this.stitchedImagesCheckBox.Text = "Stitched Images";
             this.stitchedImagesCheckBox.UseVisualStyleBackColor = true;
-            this.stitchedImagesCheckBox.CheckedChanged += new System.EventHandler(this.stitchedImagesCheckBox_CheckedChanged);
+            this.stitchedImagesCheckBox.CheckedChanged += new System.EventHandler(this.StitchedImagesCheckBox_CheckedChanged);
             // 
             // rawImagesCheckBox
             // 
@@ -85,7 +85,7 @@
             this.rawImagesCheckBox.TabIndex = 3;
             this.rawImagesCheckBox.Text = "Geoconvert Raw Images";
             this.rawImagesCheckBox.UseVisualStyleBackColor = true;
-            this.rawImagesCheckBox.CheckedChanged += new System.EventHandler(this.rawImagesCheckBox_CheckedChanged);
+            this.rawImagesCheckBox.CheckedChanged += new System.EventHandler(this.RawImagesCheckBox_CheckedChanged);
             // 
             // ttcFilesCheckBox
             // 
@@ -97,7 +97,7 @@
             this.ttcFilesCheckBox.TabIndex = 4;
             this.ttcFilesCheckBox.Text = "TTC Files";
             this.ttcFilesCheckBox.UseVisualStyleBackColor = true;
-            this.ttcFilesCheckBox.CheckedChanged += new System.EventHandler(this.ttcFilesCheckBox_CheckedChanged);
+            this.ttcFilesCheckBox.CheckedChanged += new System.EventHandler(this.TtcFilesCheckBox_CheckedChanged);
             // 
             // label2
             // 
@@ -119,7 +119,7 @@
             this.okButton.TabIndex = 13;
             this.okButton.Text = "OK";
             this.okButton.UseVisualStyleBackColor = true;
-            this.okButton.Click += new System.EventHandler(this.okButton_Click);
+            this.okButton.Click += new System.EventHandler(this.OkButton_Click);
             // 
             // closeButton
             // 
@@ -143,7 +143,7 @@
             this.allFilesCheckBox.TabIndex = 14;
             this.allFilesCheckBox.Text = "All Files For This Square";
             this.allFilesCheckBox.UseVisualStyleBackColor = true;
-            this.allFilesCheckBox.CheckedChanged += new System.EventHandler(this.allFilesCheckBox_CheckedChanged);
+            this.allFilesCheckBox.CheckedChanged += new System.EventHandler(this.AllFilesCheckBox_CheckedChanged);
             // 
             // osmFolderCheckBox
             // 
@@ -156,7 +156,7 @@
             this.osmFolderCheckBox.Text = "OSM Folder";
             this.osmFolderCheckBox.UseVisualStyleBackColor = true;
             this.osmFolderCheckBox.Visible = false;
-            this.osmFolderCheckBox.CheckedChanged += new System.EventHandler(this.osmFolderCheckBox_CheckedChanged);
+            this.osmFolderCheckBox.CheckedChanged += new System.EventHandler(this.OsmFolderCheckBox_CheckedChanged);
             // 
             // DeleteSquareOptionsForm
             // 

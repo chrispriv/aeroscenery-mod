@@ -38,7 +38,7 @@ namespace AeroScenery.UI
 
         public Task FileOperationTask { get; set; }
 
-        private bool processing { get; set; }
+        private bool Processing { get; set; }
 
         public FileOperationProgressForm()
         {
@@ -47,12 +47,12 @@ namespace AeroScenery.UI
 
         public async Task DoTaskAsync()
         {
-            this.processing = true;
+            this.Processing = true;
             this.Show();
 
             await this.FileOperationTask;
 
-            this.processing = false;
+            this.Processing = false;
             this.Close();
         }
 
@@ -64,7 +64,7 @@ namespace AeroScenery.UI
         private void FileOperationProgressForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             // If the file operation is processing, prevent close
-            if (this.processing)
+            if (this.Processing)
             {
                 e.Cancel = true;
             }

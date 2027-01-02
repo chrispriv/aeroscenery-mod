@@ -210,8 +210,8 @@ namespace AeroScenery
             this.mainMap.OnMarkerClick += new GMap.NET.WindowsForms.MarkerClick(this.MainMap_OnMarkerClick);
             this.mainMap.OnMapDrag += new GMap.NET.MapDrag(this.MainMap_OnMapDrag);
             this.mainMap.OnMapZoomChanged += new GMap.NET.MapZoomChanged(this.MainMap_OnMapZoomChanged);
-            this.mainMap.Load += new System.EventHandler(this.mainMap_Load);
-            this.mainMap.DoubleClick += new System.EventHandler(this.mainMap_DoubleClick);
+            this.mainMap.Load += new System.EventHandler(this.MainMap_Load);
+            this.mainMap.DoubleClick += new System.EventHandler(this.MainMap_DoubleClick);
             this.mainMap.MouseDown += new System.Windows.Forms.MouseEventHandler(this.MainMap_MouseDown);
             this.mainMap.MouseUp += new System.Windows.Forms.MouseEventHandler(this.MainMap_MouseUp);
             // 
@@ -284,7 +284,7 @@ namespace AeroScenery
             this.settingsButton.Name = "settingsButton";
             this.settingsButton.Size = new System.Drawing.Size(74, 29);
             this.settingsButton.Text = "Settings";
-            this.settingsButton.Click += new System.EventHandler(this.settingsButton_Click);
+            this.settingsButton.Click += new System.EventHandler(this.SettingsButton_Click);
             // 
             // helpToolStripButton
             // 
@@ -295,7 +295,7 @@ namespace AeroScenery
             this.helpToolStripButton.Size = new System.Drawing.Size(55, 29);
             this.helpToolStripButton.Text = "Help";
             this.helpToolStripButton.ToolTipText = "Open the AeroScenery Community Mod repository on GitHub";
-            this.helpToolStripButton.Click += new System.EventHandler(this.helpToolStripButton_Click);
+            this.helpToolStripButton.Click += new System.EventHandler(this.HelpToolStripButton_Click);
             // 
             // openUserFolderToolstripButton
             // 
@@ -305,7 +305,7 @@ namespace AeroScenery
             this.openUserFolderToolstripButton.Size = new System.Drawing.Size(118, 29);
             this.openUserFolderToolstripButton.Text = "Open User Folder";
             this.openUserFolderToolstripButton.ToolTipText = "Open the Aerofly user scenery folder set in Settings";
-            this.openUserFolderToolstripButton.Click += new System.EventHandler(this.openUserFolderToolstripButton_Click);
+            this.openUserFolderToolstripButton.Click += new System.EventHandler(this.OpenUserFolderToolstripButton_Click);
             // 
             // toolStripSeparator4
             // 
@@ -321,7 +321,7 @@ namespace AeroScenery
             this.showAirportsToolstripButton.Text = "Show Airports";
             this.showAirportsToolstripButton.ToolTipText = "Show airports from an optional OurAirports import on the map";
             this.showAirportsToolstripButton.Visible = false;
-            this.showAirportsToolstripButton.Click += new System.EventHandler(this.showAirportsToolstripButton_Click);
+            this.showAirportsToolstripButton.Click += new System.EventHandler(this.ShowAirportsToolstripButton_Click);
             // 
             // showStreamedCoverageToolstripButton
             // 
@@ -331,7 +331,7 @@ namespace AeroScenery
             this.showStreamedCoverageToolstripButton.Size = new System.Drawing.Size(128, 29);
             this.showStreamedCoverageToolstripButton.Text = "Show Global Data";
             this.showStreamedCoverageToolstripButton.ToolTipText = "Show streamed and installed Aerofly scenery, POI groups and included airports";
-            this.showStreamedCoverageToolstripButton.Click += new System.EventHandler(this.showStreamedCoverageToolstripButton_Click);
+            this.showStreamedCoverageToolstripButton.Click += new System.EventHandler(this.ShowStreamedCoverageToolstripButton_Click);
             // 
             // mapTypeToolStripDropDown
             // 
@@ -350,7 +350,7 @@ namespace AeroScenery
             this.mapTypeToolStripDropDown.Name = "mapTypeToolStripDropDown";
             this.mapTypeToolStripDropDown.Size = new System.Drawing.Size(88, 29);
             this.mapTypeToolStripDropDown.Text = "Map Type";
-            this.mapTypeToolStripDropDown.DropDownItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.mapTypeToolStripDropDown_DropDownItemClicked);
+            this.mapTypeToolStripDropDown.DropDownItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.MapTypeToolStripDropDown_DropDownItemClicked);
             // 
             // hybridToolStripMenuItem
             // 
@@ -427,7 +427,7 @@ namespace AeroScenery
             this.versionToolStripLabel.RightToLeftAutoMirrorImage = true;
             this.versionToolStripLabel.Size = new System.Drawing.Size(30, 29);
             this.versionToolStripLabel.Text = "vX.X";
-            this.versionToolStripLabel.Click += new System.EventHandler(this.versionToolStripLabel_Click);
+            this.versionToolStripLabel.Click += new System.EventHandler(this.VersionToolStripLabel_Click);
             // 
             // gridSquareSelectionSizeToolstripCombo
             // 
@@ -446,7 +446,7 @@ namespace AeroScenery
             this.gridSquareSelectionSizeToolstripCombo.Size = new System.Drawing.Size(121, 32);
             this.gridSquareSelectionSizeToolstripCombo.ToolTipText = "Select Size 9 as default --> You may do smaller tiles with higher resolution late" +
     "r";
-            this.gridSquareSelectionSizeToolstripCombo.SelectedIndexChanged += new System.EventHandler(this.gridSquareSelectionSizeToolstripCombo_SelectedIndexChanged);
+            this.gridSquareSelectionSizeToolstripCombo.SelectedIndexChanged += new System.EventHandler(this.GridSquareSelectionSizeToolstripCombo_SelectedIndexChanged);
             // 
             // toolStripSeparator5
             // 
@@ -529,7 +529,7 @@ namespace AeroScenery
             this.toolStripSearchTileButton.Name = "toolStripSearchTileButton";
             this.toolStripSearchTileButton.Size = new System.Drawing.Size(23, 22);
             this.toolStripSearchTileButton.ToolTipText = "Search tile or location (grid name or place, e.g. Paris, France)";
-            this.toolStripSearchTileButton.Click += new System.EventHandler(this.toolStripSearchTileButton_Click);
+            this.toolStripSearchTileButton.Click += new System.EventHandler(this.ToolStripSearchTileButton_Click);
             // 
             // gridSquareLabel
             // 
@@ -560,7 +560,7 @@ namespace AeroScenery
             this.openImageFolderToolstripButton.Size = new System.Drawing.Size(78, 22);
             this.openImageFolderToolstripButton.Text = "Tile Info";
             this.openImageFolderToolstripButton.ToolTipText = "Show stored details for this grid square";
-            this.openImageFolderToolstripButton.Click += new System.EventHandler(this.openImageFolderToolstripButton_Click);
+            this.openImageFolderToolstripButton.Click += new System.EventHandler(this.OpenImageFolderToolstripButton_Click);
             // 
             // installSceneryToolStripButton
             // 
@@ -583,7 +583,7 @@ namespace AeroScenery
             this.deleteImagesToolStripButton.Size = new System.Drawing.Size(94, 22);
             this.deleteImagesToolStripButton.Text = "Delete Files";
             this.deleteImagesToolStripButton.ToolTipText = "Delete files related to this grid square";
-            this.deleteImagesToolStripButton.Click += new System.EventHandler(this.deleteImagesToolStripButton_ClickAsync);
+            this.deleteImagesToolStripButton.Click += new System.EventHandler(this.DeleteImagesToolStripButton_ClickAsync);
             // 
             // resetSquareToolStripButton
             // 
@@ -594,7 +594,7 @@ namespace AeroScenery
             this.resetSquareToolStripButton.Size = new System.Drawing.Size(105, 22);
             this.resetSquareToolStripButton.Text = "Reset Square";
             this.resetSquareToolStripButton.ToolTipText = "Reset the download status of this grid square";
-            this.resetSquareToolStripButton.Click += new System.EventHandler(this.resetSquareToolStripButton_Click);
+            this.resetSquareToolStripButton.Click += new System.EventHandler(this.ResetSquareToolStripButton_Click);
             // 
             // toolStripSeparator2
             // 
@@ -614,28 +614,28 @@ namespace AeroScenery
             this.openMapToolStripDropDownButton.Size = new System.Drawing.Size(114, 22);
             this.openMapToolStripDropDownButton.Text = "Open In Map";
             this.openMapToolStripDropDownButton.ToolTipText = "Open Square In Map";
-            this.openMapToolStripDropDownButton.Click += new System.EventHandler(this.openMapToolStripDropDownButton_Click);
+            this.openMapToolStripDropDownButton.Click += new System.EventHandler(this.OpenMapToolStripDropDownButton_Click);
             // 
             // openInGoogleMapsToolStripMenuItem
             // 
             this.openInGoogleMapsToolStripMenuItem.Name = "openInGoogleMapsToolStripMenuItem";
             this.openInGoogleMapsToolStripMenuItem.Size = new System.Drawing.Size(206, 22);
             this.openInGoogleMapsToolStripMenuItem.Text = "Open In Google Maps";
-            this.openInGoogleMapsToolStripMenuItem.Click += new System.EventHandler(this.openInGoogleMapsToolStripMenuItem_Click);
+            this.openInGoogleMapsToolStripMenuItem.Click += new System.EventHandler(this.OpenInGoogleMapsToolStripMenuItem_Click);
             // 
             // openInBingMApsToolStripMenuItem
             // 
             this.openInBingMApsToolStripMenuItem.Name = "openInBingMApsToolStripMenuItem";
             this.openInBingMApsToolStripMenuItem.Size = new System.Drawing.Size(206, 22);
             this.openInBingMApsToolStripMenuItem.Text = "Open In Bing Maps";
-            this.openInBingMApsToolStripMenuItem.Click += new System.EventHandler(this.openInBingMApsToolStripMenuItem_Click);
+            this.openInBingMApsToolStripMenuItem.Click += new System.EventHandler(this.OpenInBingMApsToolStripMenuItem_Click);
             // 
             // openInGoogleEarthToolStripMenuItem
             // 
             this.openInGoogleEarthToolStripMenuItem.Name = "openInGoogleEarthToolStripMenuItem";
             this.openInGoogleEarthToolStripMenuItem.Size = new System.Drawing.Size(206, 22);
             this.openInGoogleEarthToolStripMenuItem.Text = "Open in Google Earth";
-            this.openInGoogleEarthToolStripMenuItem.Click += new System.EventHandler(this.openInGoogleEarthToolStripMenuItem_Click);
+            this.openInGoogleEarthToolStripMenuItem.Click += new System.EventHandler(this.OpenInGoogleEarthToolStripMenuItem_Click);
             // 
             // copyToClipboardToolStripButton
             // 
@@ -646,7 +646,7 @@ namespace AeroScenery
             this.copyToClipboardToolStripButton.Size = new System.Drawing.Size(104, 22);
             this.copyToClipboardToolStripButton.Text = "To Clipboard";
             this.copyToClipboardToolStripButton.ToolTipText = "Copy the grid-square bounding-box coordinates to the clipboard";
-            this.copyToClipboardToolStripButton.Click += new System.EventHandler(this.copyToClipboardToolStripButton_Click);
+            this.copyToClipboardToolStripButton.Click += new System.EventHandler(this.CopyToClipboardToolStripButton_Click);
             // 
             // gridSquareBoundaryBox
             // 
@@ -915,8 +915,8 @@ namespace AeroScenery
             this.sideTabControl.SelectedIndex = 0;
             this.sideTabControl.Size = new System.Drawing.Size(488, 685);
             this.sideTabControl.TabIndex = 7;
-            this.sideTabControl.SelectedIndexChanged += new System.EventHandler(this.sideTabControl_SelectedIndexChanged);
-            this.sideTabControl.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.sideTabControl_Selecting);
+            this.sideTabControl.SelectedIndexChanged += new System.EventHandler(this.SideTabControl_SelectedIndexChanged);
+            this.sideTabControl.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.SideTabControl_Selecting);
             // 
             // imagesTabPage
             // 
@@ -990,7 +990,7 @@ namespace AeroScenery
             this.zoomLevelTrackBar.TabIndex = 8;
             this.zoomLevelTrackBar.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
             this.zoomLevelTrackBar.Value = 12;
-            this.zoomLevelTrackBar.Scroll += new System.EventHandler(this.zoomLevelTrackBar_Scroll);
+            this.zoomLevelTrackBar.Scroll += new System.EventHandler(this.ZoomLevelTrackBar_Scroll);
             // 
             // groupBox2
             // 
@@ -1038,7 +1038,7 @@ namespace AeroScenery
             this.shiftCorrectionLevel.Size = new System.Drawing.Size(43, 25);
             this.shiftCorrectionLevel.TabIndex = 18;
             this.shiftCorrectionLevel.Visible = false;
-            this.shiftCorrectionLevel.ValueChanged += new System.EventHandler(this.shiftCorrectionLevel_ValueChanged);
+            this.shiftCorrectionLevel.ValueChanged += new System.EventHandler(this.ShiftCorrectionLevel_ValueChanged);
             // 
             // allowShiftCorrectionCheckBox
             // 
@@ -1052,7 +1052,7 @@ namespace AeroScenery
             this.allowShiftCorrectionCheckBox.TabIndex = 15;
             this.allowShiftCorrectionCheckBox.Text = "Shift Correction:";
             this.allowShiftCorrectionCheckBox.UseVisualStyleBackColor = true;
-            this.allowShiftCorrectionCheckBox.CheckedChanged += new System.EventHandler(this.allowShiftCorrectionCheckBox_CheckedChanged);
+            this.allowShiftCorrectionCheckBox.CheckedChanged += new System.EventHandler(this.AllowShiftCorrectionCheckBox_CheckedChanged);
             // 
             // waterMaskingCheckBox
             // 
@@ -1066,7 +1066,7 @@ namespace AeroScenery
             this.waterMaskingCheckBox.TabIndex = 14;
             this.waterMaskingCheckBox.Text = "Use Enhanced Water Masking";
             this.waterMaskingCheckBox.UseVisualStyleBackColor = true;
-            this.waterMaskingCheckBox.CheckedChanged += new System.EventHandler(this.waterMaskingCheckBox_CheckedChanged);
+            this.waterMaskingCheckBox.CheckedChanged += new System.EventHandler(this.WaterMaskingCheckBox_CheckedChanged);
             // 
             // chooseActionsToRunHelpImage
             // 
@@ -1090,7 +1090,7 @@ namespace AeroScenery
             this.downloadElevationDataCheckBox.TabIndex = 13;
             this.downloadElevationDataCheckBox.Text = "Download Elevation Data";
             this.downloadElevationDataCheckBox.UseVisualStyleBackColor = true;
-            this.downloadElevationDataCheckBox.CheckedChanged += new System.EventHandler(this.downloadElevationDataCheckBox_CheckedChanged);
+            this.downloadElevationDataCheckBox.CheckedChanged += new System.EventHandler(this.DownloadElevationDataCheckBox_CheckedChanged);
             // 
             // runBuiltInElevationConverterCheckBox
             // 
@@ -1105,7 +1105,7 @@ namespace AeroScenery
             this.runBuiltInElevationConverterCheckBox.Text = "Run Built-in converter and Install Data";
             this.runBuiltInElevationConverterCheckBox.UseVisualStyleBackColor = true;
             this.runBuiltInElevationConverterCheckBox.Visible = false;
-            this.runBuiltInElevationConverterCheckBox.CheckedChanged += new System.EventHandler(this.runBuiltInElevationConverterCheckBox_CheckedChanged);
+            this.runBuiltInElevationConverterCheckBox.CheckedChanged += new System.EventHandler(this.RunBuiltInElevationConverterCheckBox_CheckedChanged);
             // 
             // fixMissingTilesCheckBox
             // 
@@ -1119,7 +1119,7 @@ namespace AeroScenery
             this.fixMissingTilesCheckBox.TabIndex = 12;
             this.fixMissingTilesCheckBox.Text = "Fix Missing Tiles (PS1-Script)";
             this.fixMissingTilesCheckBox.UseVisualStyleBackColor = true;
-            this.fixMissingTilesCheckBox.CheckedChanged += new System.EventHandler(this.fixMissingTiles_CheckedChanged);
+            this.fixMissingTilesCheckBox.CheckedChanged += new System.EventHandler(this.FixMissingTiles_CheckedChanged);
             // 
             // downloadOsmDataCheckBox
             // 
@@ -1133,7 +1133,7 @@ namespace AeroScenery
             this.downloadOsmDataCheckBox.TabIndex = 11;
             this.downloadOsmDataCheckBox.Text = "Download OSM Data";
             this.downloadOsmDataCheckBox.UseVisualStyleBackColor = true;
-            this.downloadOsmDataCheckBox.CheckedChanged += new System.EventHandler(this.downloadOsmDataCheckBox_CheckedChanged);
+            this.downloadOsmDataCheckBox.CheckedChanged += new System.EventHandler(this.DownloadOsmDataCheckBox_CheckedChanged);
             // 
             // actionSetComboBox
             // 
@@ -1146,7 +1146,7 @@ namespace AeroScenery
             this.actionSetComboBox.Name = "actionSetComboBox";
             this.actionSetComboBox.Size = new System.Drawing.Size(256, 25);
             this.actionSetComboBox.TabIndex = 6;
-            this.actionSetComboBox.SelectedIndexChanged += new System.EventHandler(this.actionSetComboBox_SelectedIndexChanged);
+            this.actionSetComboBox.SelectedIndexChanged += new System.EventHandler(this.ActionSetComboBox_SelectedIndexChanged);
             // 
             // installSceneryIntoAFSCheckBox
             // 
@@ -1158,7 +1158,7 @@ namespace AeroScenery
             this.installSceneryIntoAFSCheckBox.TabIndex = 5;
             this.installSceneryIntoAFSCheckBox.Text = "Install Scenery for FS4";
             this.installSceneryIntoAFSCheckBox.UseVisualStyleBackColor = true;
-            this.installSceneryIntoAFSCheckBox.CheckedChanged += new System.EventHandler(this.installSceneryIntoAFSCheckBox_CheckedChanged);
+            this.installSceneryIntoAFSCheckBox.CheckedChanged += new System.EventHandler(this.InstallSceneryIntoAFSCheckBox_CheckedChanged);
             // 
             // copySceneryToFsgCheckBox
             // 
@@ -1170,7 +1170,7 @@ namespace AeroScenery
             this.copySceneryToFsgCheckBox.TabIndex = 19;
             this.copySceneryToFsgCheckBox.Text = "Copy Scenery to FSG Scenery Working Folder";
             this.copySceneryToFsgCheckBox.UseVisualStyleBackColor = true;
-            this.copySceneryToFsgCheckBox.CheckedChanged += new System.EventHandler(this.copySceneryToFsgCheckBox_CheckedChanged);
+            this.copySceneryToFsgCheckBox.CheckedChanged += new System.EventHandler(this.CopySceneryToFsgCheckBox_CheckedChanged);
             // 
             // convertTargetComboBox
             // 
@@ -1184,7 +1184,7 @@ namespace AeroScenery
             this.convertTargetComboBox.Name = "convertTargetComboBox";
             this.convertTargetComboBox.Size = new System.Drawing.Size(161, 25);
             this.convertTargetComboBox.TabIndex = 4;
-            this.convertTargetComboBox.SelectedIndexChanged += new System.EventHandler(this.convertTargetComboBox_SelectedIndexChanged);
+            this.convertTargetComboBox.SelectedIndexChanged += new System.EventHandler(this.ConvertTargetComboBox_SelectedIndexChanged);
             // 
             // runGeoConvertCheckBox
             // 
@@ -1196,7 +1196,7 @@ namespace AeroScenery
             this.runGeoConvertCheckBox.TabIndex = 3;
             this.runGeoConvertCheckBox.Text = "Run GeoConvert";
             this.runGeoConvertCheckBox.UseVisualStyleBackColor = true;
-            this.runGeoConvertCheckBox.CheckedChanged += new System.EventHandler(this.runGeoConvertCheckBox_CheckedChanged);
+            this.runGeoConvertCheckBox.CheckedChanged += new System.EventHandler(this.RunGeoConvertCheckBox_CheckedChanged);
             // 
             // generateAFSFilesCheckBox
             // 
@@ -1208,7 +1208,7 @@ namespace AeroScenery
             this.generateAFSFilesCheckBox.TabIndex = 2;
             this.generateAFSFilesCheckBox.Text = "Generate AID/TMC Files";
             this.generateAFSFilesCheckBox.UseVisualStyleBackColor = true;
-            this.generateAFSFilesCheckBox.CheckedChanged += new System.EventHandler(this.generateAFSFilesCheckBox_CheckedChanged);
+            this.generateAFSFilesCheckBox.CheckedChanged += new System.EventHandler(this.GenerateAFSFilesCheckBox_CheckedChanged);
             // 
             // stitchImageTilesCheckBox
             // 
@@ -1220,7 +1220,7 @@ namespace AeroScenery
             this.stitchImageTilesCheckBox.TabIndex = 1;
             this.stitchImageTilesCheckBox.Text = "Stitch Image Tiles:";
             this.stitchImageTilesCheckBox.UseVisualStyleBackColor = true;
-            this.stitchImageTilesCheckBox.CheckedChanged += new System.EventHandler(this.stitchImageTilesCheckBox_CheckedChanged);
+            this.stitchImageTilesCheckBox.CheckedChanged += new System.EventHandler(this.StitchImageTilesCheckBox_CheckedChanged);
             // 
             // downloadImageTileCheckBox
             // 
@@ -1232,7 +1232,7 @@ namespace AeroScenery
             this.downloadImageTileCheckBox.TabIndex = 0;
             this.downloadImageTileCheckBox.Text = "Download Image Tiles:";
             this.downloadImageTileCheckBox.UseVisualStyleBackColor = true;
-            this.downloadImageTileCheckBox.CheckedChanged += new System.EventHandler(this.downloadImageTileCheckBox_CheckedChanged);
+            this.downloadImageTileCheckBox.CheckedChanged += new System.EventHandler(this.DownloadImageTileCheckBox_CheckedChanged);
             // 
             // label4
             // 
@@ -1251,9 +1251,9 @@ namespace AeroScenery
             this.afsLevelsCheckBoxList.Name = "afsLevelsCheckBoxList";
             this.afsLevelsCheckBoxList.Size = new System.Drawing.Size(339, 144);
             this.afsLevelsCheckBoxList.TabIndex = 7;
-            this.afsLevelsCheckBoxList.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.gridSquareLevelsCheckBoxList_ItemCheck);
-            this.afsLevelsCheckBoxList.SelectedIndexChanged += new System.EventHandler(this.afsLevelsCheckBoxList_SelectedIndexChanged);
-            this.afsLevelsCheckBoxList.Leave += new System.EventHandler(this.afsLevelsCheckBoxList_Leave);
+            this.afsLevelsCheckBoxList.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.GridSquareLevelsCheckBoxList_ItemCheck);
+            this.afsLevelsCheckBoxList.SelectedIndexChanged += new System.EventHandler(this.AfsLevelsCheckBoxList_SelectedIndexChanged);
+            this.afsLevelsCheckBoxList.Leave += new System.EventHandler(this.AfsLevelsCheckBoxList_Leave);
             // 
             // label3
             // 
@@ -1283,7 +1283,7 @@ namespace AeroScenery
             this.imageSourceComboBox.Name = "imageSourceComboBox";
             this.imageSourceComboBox.Size = new System.Drawing.Size(220, 26);
             this.imageSourceComboBox.TabIndex = 1;
-            this.imageSourceComboBox.SelectedIndexChanged += new System.EventHandler(this.imageSourceComboBox_SelectedIndexChanged);
+            this.imageSourceComboBox.SelectedIndexChanged += new System.EventHandler(this.ImageSourceComboBox_SelectedIndexChanged);
             // 
             // movingMapTabPage
             // 
@@ -1315,7 +1315,7 @@ namespace AeroScenery
             this.panel3DRadioButtonDLL.TabIndex = 25;
             this.panel3DRadioButtonDLL.Text = "DLL (Shared Memory)";
             this.panel3DRadioButtonDLL.UseVisualStyleBackColor = true;
-            this.panel3DRadioButtonDLL.CheckedChanged += new System.EventHandler(this.panel3DRadioButtonHUD_CheckedChanged);
+            this.panel3DRadioButtonDLL.CheckedChanged += new System.EventHandler(this.Panel3DRadioButtonHUD_CheckedChanged);
             // 
             // panel3DRadioButtonUDP
             // 
@@ -1328,7 +1328,7 @@ namespace AeroScenery
             this.panel3DRadioButtonUDP.TabStop = true;
             this.panel3DRadioButtonUDP.Text = "UDP";
             this.panel3DRadioButtonUDP.UseVisualStyleBackColor = true;
-            this.panel3DRadioButtonUDP.CheckedChanged += new System.EventHandler(this.panel3DRadioButtonHUD_CheckedChanged);
+            this.panel3DRadioButtonUDP.CheckedChanged += new System.EventHandler(this.Panel3DRadioButtonHUD_CheckedChanged);
             // 
             // panel3DPreview
             // 
@@ -1368,7 +1368,7 @@ namespace AeroScenery
             this.movingMapHideTilesCheckBox.TabIndex = 30;
             this.movingMapHideTilesCheckBox.Text = "Hide working Tiles";
             this.movingMapHideTilesCheckBox.UseVisualStyleBackColor = true;
-            this.movingMapHideTilesCheckBox.CheckedChanged += new System.EventHandler(this.movingMapHideTilesCheckBox_CheckedChanged);
+            this.movingMapHideTilesCheckBox.CheckedChanged += new System.EventHandler(this.MovingMapHideTilesCheckBox_CheckedChanged);
             // 
             // movingMapTraceFlightCheckBox
             // 
@@ -1379,7 +1379,7 @@ namespace AeroScenery
             this.movingMapTraceFlightCheckBox.TabIndex = 29;
             this.movingMapTraceFlightCheckBox.Text = "Trace Flight Route";
             this.movingMapTraceFlightCheckBox.UseVisualStyleBackColor = true;
-            this.movingMapTraceFlightCheckBox.CheckedChanged += new System.EventHandler(this.movingMapTraceFlightCheckBox_CheckedChanged);
+            this.movingMapTraceFlightCheckBox.CheckedChanged += new System.EventHandler(this.MovingMapTraceFlightCheckBox_CheckedChanged);
             // 
             // movingMapFixCheckBox
             // 
@@ -1435,7 +1435,7 @@ namespace AeroScenery
             this.movingMapHelpImage.Size = new System.Drawing.Size(16, 17);
             this.movingMapHelpImage.TabIndex = 25;
             this.movingMapHelpImage.Text = "  ";
-            this.movingMapHelpImage.Click += new System.EventHandler(this.movingMapHelpImage_Click);
+            this.movingMapHelpImage.Click += new System.EventHandler(this.MovingMapHelpImage_Click);
             // 
             // movingMapStartStopButton
             // 
@@ -1448,7 +1448,7 @@ namespace AeroScenery
             this.movingMapStartStopButton.Text = "Test Moving Map";
             this.movingMapStartStopButton.UseVisualStyleBackColor = true;
             this.movingMapStartStopButton.Visible = false;
-            this.movingMapStartStopButton.Click += new System.EventHandler(this.movingMapStartStopButton_Click);
+            this.movingMapStartStopButton.Click += new System.EventHandler(this.MovingMapStartStopButton_Click);
             // 
             // label9
             // 

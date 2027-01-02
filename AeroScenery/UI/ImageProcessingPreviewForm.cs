@@ -95,7 +95,7 @@ Urban 2*/
             this.SetPreviewImage(new Bitmap(pathToImage));
         }
 
-        private void previewImageCombo_SelectedIndexChanged(object sender, EventArgs e)
+        private void PreviewImageCombo_SelectedIndexChanged(object sender, EventArgs e)
         {
             var seletedItem = (KeyValuePair<int, string>)previewImageCombo.SelectedItem;
             int key = seletedItem.Key;
@@ -141,7 +141,7 @@ Urban 2*/
             this.SetPreviewImage(new Bitmap(pathToImage));
         }
 
-        private void openImageButton_Click(object sender, EventArgs e)
+        private void OpenImageButton_Click(object sender, EventArgs e)
         {
             using (var dialog = new OpenFileDialog())
             {

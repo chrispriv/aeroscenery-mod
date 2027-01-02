@@ -23,7 +23,7 @@ namespace AeroScenery.UI
             InitializeComponent();
         }
 
-        private void mapImageTilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void MapImageTilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.DeleteMapImageTiles = this.mapImageTilesCheckBox.Checked;
 
@@ -33,7 +33,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void stitchedImagesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void StitchedImagesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.DeleteStitchedImages = this.stitchedImagesCheckBox.Checked;
 
@@ -43,7 +43,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void rawImagesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void RawImagesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.DeleteGeoconvertRawImages = this.rawImagesCheckBox.Checked;
 
@@ -53,7 +53,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void ttcFilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void TtcFilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.DeleteTTCFiles = this.ttcFilesCheckBox.Checked;
 
@@ -63,7 +63,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void osmFolderCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void OsmFolderCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.DeleteOSMFolder = this.osmFolderCheckBox.Checked;
 
@@ -73,7 +73,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void allFilesCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void AllFilesCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (this.allFilesCheckBox.Checked)
             {
@@ -86,7 +86,7 @@ namespace AeroScenery.UI
         }
 
 
-        private void okButton_Click(object sender, EventArgs e)
+        private void OkButton_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.OK;
             Close();

@@ -65,7 +65,7 @@
             this.previewImageCombo.Name = "previewImageCombo";
             this.previewImageCombo.Size = new System.Drawing.Size(605, 25);
             this.previewImageCombo.TabIndex = 2;
-            this.previewImageCombo.SelectedIndexChanged += new System.EventHandler(this.previewImageCombo_SelectedIndexChanged);
+            this.previewImageCombo.SelectedIndexChanged += new System.EventHandler(this.PreviewImageCombo_SelectedIndexChanged);
             // 
             // openImageButton
             // 
@@ -77,7 +77,7 @@
             this.openImageButton.TabIndex = 3;
             this.openImageButton.Text = "Open Image";
             this.openImageButton.UseVisualStyleBackColor = true;
-            this.openImageButton.Click += new System.EventHandler(this.openImageButton_Click);
+            this.openImageButton.Click += new System.EventHandler(this.OpenImageButton_Click);
             // 
             // previewPictureBox
             // 

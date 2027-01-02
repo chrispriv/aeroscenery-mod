@@ -52,7 +52,7 @@ namespace AeroScenery.UI
             this.converterHelpToolTip.SetToolTip(this.sdkGeoConvertHelpImage, SdkFolderToolTip);
             this.converterHelpToolTip.SetToolTip(this.label3, SdkFolderToolTip);
             this.converterHelpToolTip.SetToolTip(this.afsSDKFolderTextBox, SdkFolderToolTip);
-            this.afsSDKFolderTextBox.Leave += this.afsSDKFolderTextBox_Leave;
+            this.afsSDKFolderTextBox.Leave += this.AfsSDKFolderTextBox_Leave;
 
             ToolTip toolTip2 = new ToolTip();
             toolTip2.IsBalloon = true;
@@ -83,25 +83,25 @@ namespace AeroScenery.UI
             settingsExtraTip.SetToolTip(this.fsgWorkingFolderLabel, "Separate from the FS4 Install Folder. FSG Android scenery will be assembled here so you can zip the folder and rename it to .tme.");
         }
 
-        private void closeButton_Click(object sender, EventArgs e)
+        private void CloseButton_Click(object sender, EventArgs e)
         {
             this.Close();
         }
 
-        private void okButton_Click(object sender, EventArgs e)
+        private void OkButton_Click(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
 
-            settings.WorkingDirectory = pathWithTrailingDirectorySeparatorChar(this.workingFolderTextBox.Text);
-            settings.AeroSceneryDBDirectory = pathWithTrailingDirectorySeparatorChar(this.aeroSceneryDatabaseFolderTextBox.Text);
+            settings.WorkingDirectory = PathWithTrailingDirectorySeparatorChar(this.workingFolderTextBox.Text);
+            settings.AeroSceneryDBDirectory = PathWithTrailingDirectorySeparatorChar(this.aeroSceneryDatabaseFolderTextBox.Text);
             settings.AFS2SDKDirectory = GeoConvertSdkPath.NormalizeToExe(this.afsSDKFolderTextBox.Text);
             this.afsSDKFolderTextBox.Text = settings.AFS2SDKDirectory;
-            settings.AFS2UserDirectory = pathWithTrailingDirectorySeparatorChar(this.afs2UserFolderTextBox.Text);
-            settings.FsgWorkingDirectory = pathWithTrailingDirectorySeparatorChar(this.fsgWorkingFolderTextBox.Text);
-            //settings.AFS4UserDirectory = pathWithTrailingDirectorySeparatorChar(this.afs4UserFolderTextBox.Text);
-            settings.QGISDirectory = pathWithTrailingDirectorySeparatorChar(this.qgisFolderTextBox.Text);
+            settings.AFS2UserDirectory = PathWithTrailingDirectorySeparatorChar(this.afs2UserFolderTextBox.Text);
+            settings.FsgWorkingDirectory = PathWithTrailingDirectorySeparatorChar(this.fsgWorkingFolderTextBox.Text);
+            //settings.AFS4UserDirectory = PathWithTrailingDirectorySeparatorChar(this.afs4UserFolderTextBox.Text);
+            settings.QGISDirectory = PathWithTrailingDirectorySeparatorChar(this.qgisFolderTextBox.Text);
 
-            settings.AFSSceneryFolder = pathWithTrailingDirectorySeparatorChar(this.afsSceneryFolderTextBox.Text);
+            settings.AFSSceneryFolder = PathWithTrailingDirectorySeparatorChar(this.afsSceneryFolderTextBox.Text);
             settings.AFSSceneryFolder = settings.AFSSceneryFolder.Replace(" ", "");
             settings.AFSSceneryFolder = settings.AFSSceneryFolder.Replace("#", "");
             settings.AFSSceneryFolder = settings.AFSSceneryFolder.Replace("%", "");
@@ -430,12 +430,12 @@ namespace AeroScenery.UI
             }
         }
 
-        private void converterThreadsNumeric_ValueChanged(object sender, EventArgs e)
+        private void ConverterThreadsNumeric_ValueChanged(object sender, EventArgs e)
         {
             this.UpdateConverterThreadsInfoLabel();
         }
 
-        private void converterThreadsAutoButton_Click(object sender, EventArgs e)
+        private void ConverterThreadsAutoButton_Click(object sender, EventArgs e)
         {
             int autoThreads = TtcConverter.DefaultThreads();
             decimal max = this.converterThreadsNumeric.Maximum;
@@ -495,7 +495,7 @@ namespace AeroScenery.UI
             this.waterReplaceThresholdTextBox.Enabled = enabled;
         }
 
-        private void workingFolderButton_Click(object sender, EventArgs e)
+        private void WorkingFolderButton_Click(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
             this.folderBrowserDialog1.SelectedPath = this.workingFolderTextBox.Text;
@@ -510,7 +510,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void aerosceneryDatabaseFolderButton_Click(object sender, EventArgs e)
+        private void AerosceneryDatabaseFolderButton_Click(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
             this.folderBrowserDialog1.SelectedPath = this.aeroSceneryDatabaseFolderTextBox.Text;
@@ -525,7 +525,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void sdkButton_Click(object sender, EventArgs e)
+        private void SdkButton_Click(object sender, EventArgs e)
         {
             using (var dialog = new OpenFileDialog())
             {
@@ -557,12 +557,12 @@ namespace AeroScenery.UI
             }
         }
 
-        private void afsSDKFolderTextBox_Leave(object sender, EventArgs e)
+        private void AfsSDKFolderTextBox_Leave(object sender, EventArgs e)
         {
             this.afsSDKFolderTextBox.Text = GeoConvertSdkPath.NormalizeToExe(this.afsSDKFolderTextBox.Text);
         }
 
-        private void afsUserFolderButton_Click(object sender, EventArgs e)
+        private void AfsUserFolderButton_Click(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
             this.folderBrowserDialog1.SelectedPath = this.afs2UserFolderTextBox.Text;
@@ -575,7 +575,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void fsgWorkingFolderButton_Click(object sender, EventArgs e)
+        private void FsgWorkingFolderButton_Click(object sender, EventArgs e)
         {
             this.folderBrowserDialog1.SelectedPath = this.fsgWorkingFolderTextBox.Text;
 
@@ -587,7 +587,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void qgisFolderButton_Click(object sender, EventArgs e)
+        private void QgisFolderButton_Click(object sender, EventArgs e)
         {
             var settings = AeroSceneryManager.Instance.Settings;
             this.folderBrowserDialog1.SelectedPath = this.qgisFolderTextBox.Text;
@@ -600,7 +600,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private string pathWithTrailingDirectorySeparatorChar(string path)
+        private string PathWithTrailingDirectorySeparatorChar(string path)
         {
             if (!String.IsNullOrEmpty(path))
             {
@@ -642,7 +642,7 @@ namespace AeroScenery.UI
 
         }
 
-        private void maxTilesPerStitchedImageTextBox_TextChanged(object sender, EventArgs e)
+        private void MaxTilesPerStitchedImageTextBox_TextChanged(object sender, EventArgs e)
         {
             var numbersOnly = this.GetInteger(this.maxTilesPerStitchedImageTextBox.Text);
 
@@ -675,7 +675,7 @@ namespace AeroScenery.UI
             return new string(input.Where(c => char.IsDigit(c) || c == '-').ToArray());
         }
 
-        private void downloadWaitTextBox_TextChanged(object sender, EventArgs e)
+        private void DownloadWaitTextBox_TextChanged(object sender, EventArgs e)
         {
             var numbersOnly = this.GetInteger(this.downloadWaitTextBox.Text);
 
@@ -685,7 +685,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void downloadWaitRandomTextBox_TextChanged(object sender, EventArgs e)
+        private void DownloadWaitRandomTextBox_TextChanged(object sender, EventArgs e)
         {
             var numbersOnly = this.GetInteger(this.downloadWaitRandomTextBox.Text);
 
@@ -695,7 +695,7 @@ namespace AeroScenery.UI
             }
         }
 
-        private void createUSGSAccountLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void CreateUSGSAccountLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             System.Diagnostics.Process.Start("https://ers.cr.usgs.gov/register/");
         }
@@ -715,7 +715,7 @@ namespace AeroScenery.UI
 
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void Button1_Click(object sender, EventArgs e)
         {
 
         }
@@ -821,42 +821,42 @@ namespace AeroScenery.UI
             this.UpdateImagePreview();
         }
 
-        private void imgProcBrightnessTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcBrightnessTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcBrightnessTextBox);
+            this.FixLoneNegativeSign(imgProcBrightnessTextBox);
         }
 
-        private void imgProcContrastTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcContrastTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcBlueTextBox);
+            this.FixLoneNegativeSign(imgProcBlueTextBox);
         }
 
-        private void imgProcSaturationTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcSaturationTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcSaturationTextBox);        
+            this.FixLoneNegativeSign(imgProcSaturationTextBox);        
         }
 
-        private void imgProcSharpessTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcSharpessTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcSharpnessTextBox);
+            this.FixLoneNegativeSign(imgProcSharpnessTextBox);
         }
 
-        private void imgProcRedTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcRedTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcRedTextBox);
+            this.FixLoneNegativeSign(imgProcRedTextBox);
         }
 
-        private void imgProcGreenTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcGreenTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcGreenTextBox);
+            this.FixLoneNegativeSign(imgProcGreenTextBox);
         }
 
-        private void imgProcBlueTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcBlueTextBox_Leave(object sender, EventArgs e)
         {
-            this.fixLoneNegativeSign(imgProcBlueTextBox);
+            this.FixLoneNegativeSign(imgProcBlueTextBox);
         }
 
-        private void fixLoneNegativeSign(TextBox textBox)
+        private void FixLoneNegativeSign(TextBox textBox)
         {
             if (textBox.Text == "-")
             {
@@ -962,7 +962,7 @@ namespace AeroScenery.UI
             textBox.Text = this.FormatTenths(slider.Value);
         }
 
-        private void imgProcTextBoxTextChanged(TextBox textBox, TrackBar slider, int minValue, int maxValue)
+        private void ImgProcTextBoxTextChanged(TextBox textBox, TrackBar slider, int minValue, int maxValue)
         {
             var validatedText = this.GetSignedInteger(textBox.Text);
 
@@ -988,39 +988,39 @@ namespace AeroScenery.UI
             }
         }
 
-        private void imgProcBrightnessTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcBrightnessTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcBrightnessTextBox, this.imgProcBrightnessSlider, -50, 50);
+            this.ImgProcTextBoxTextChanged(this.imgProcBrightnessTextBox, this.imgProcBrightnessSlider, -50, 50);
         }
 
-        private void imgProcContrastTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcContrastTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcContrastTextBox, this.imgProcContrastSlider, -50, 50);
+            this.ImgProcTextBoxTextChanged(this.imgProcContrastTextBox, this.imgProcContrastSlider, -50, 50);
         }
 
-        private void imgProcSaturationTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcSaturationTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcSaturationTextBox, this.imgProcSaturationSlider, -50, 50);
+            this.ImgProcTextBoxTextChanged(this.imgProcSaturationTextBox, this.imgProcSaturationSlider, -50, 50);
         }
 
-        private void imgProcSharpessTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcSharpessTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 10);
+            this.ImgProcTextBoxTextChanged(this.imgProcSharpnessTextBox, this.imgProcSharpnessSlider, 0, 10);
         }
 
-        private void imgProcRedTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcRedTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcRedTextBox, this.imgProcRedSlider, -20, 20);
+            this.ImgProcTextBoxTextChanged(this.imgProcRedTextBox, this.imgProcRedSlider, -20, 20);
         }
 
-        private void imgProcGreenTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcGreenTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcGreenTextBox, this.imgProcGreenSlider, -20, 20);
+            this.ImgProcTextBoxTextChanged(this.imgProcGreenTextBox, this.imgProcGreenSlider, -20, 20);
         }
 
-        private void imgProcBlueTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcBlueTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.imgProcTextBoxTextChanged(this.imgProcBlueTextBox, this.imgProcBlueSlider, -20, 20);
+            this.ImgProcTextBoxTextChanged(this.imgProcBlueTextBox, this.imgProcBlueSlider, -20, 20);
         }
 
         private void ImgProcGammaSlider_ValueChanged(object sender, EventArgs e)
@@ -1047,47 +1047,47 @@ namespace AeroScenery.UI
             this.UpdateImagePreview();
         }
 
-        private void imgProcGammaTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcGammaTextBox_TextChanged(object sender, EventArgs e)
         {
             this.TenthsTextBoxTextChanged(this.imgProcGammaTextBox, this.imgProcGammaSlider);
         }
 
-        private void imgProcBleachTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcBleachTextBox_TextChanged(object sender, EventArgs e)
         {
             this.TenthsTextBoxTextChanged(this.imgProcBleachTextBox, this.imgProcBleachSlider);
         }
 
-        private void imgProcVibranceTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcVibranceTextBox_TextChanged(object sender, EventArgs e)
         {
             this.TenthsTextBoxTextChanged(this.imgProcVibranceTextBox, this.imgProcVibranceSlider);
         }
 
-        private void imgProcSnowCoverTextBox_TextChanged(object sender, EventArgs e)
+        private void ImgProcSnowCoverTextBox_TextChanged(object sender, EventArgs e)
         {
             this.TenthsTextBoxTextChanged(this.imgProcSnowCoverTextBox, this.imgProcSnowCoverSlider);
         }
 
-        private void imgProcGammaTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcGammaTextBox_Leave(object sender, EventArgs e)
         {
             this.FormatTenthsTextBox(this.imgProcGammaTextBox, this.imgProcGammaSlider);
         }
 
-        private void imgProcBleachTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcBleachTextBox_Leave(object sender, EventArgs e)
         {
             this.FormatTenthsTextBox(this.imgProcBleachTextBox, this.imgProcBleachSlider);
         }
 
-        private void imgProcVibranceTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcVibranceTextBox_Leave(object sender, EventArgs e)
         {
             this.FormatTenthsTextBox(this.imgProcVibranceTextBox, this.imgProcVibranceSlider);
         }
 
-        private void imgProcSnowCoverTextBox_Leave(object sender, EventArgs e)
+        private void ImgProcSnowCoverTextBox_Leave(object sender, EventArgs e)
         {
             this.FormatTenthsTextBox(this.imgProcSnowCoverTextBox, this.imgProcSnowCoverSlider);
         }
 
-        private void imageProcessingEnabledCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void ImageProcessingEnabledCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (this.imageProcessingEnabledCheckBox.Checked)
             {
@@ -1176,19 +1176,19 @@ namespace AeroScenery.UI
             System.Diagnostics.Process.Start("https://trac.osgeo.org/osgeo4w/");
         }
 
-        private void linkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void LinkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             System.Diagnostics.Process.Start("https://carto.com/basemaps/apikey/");
         }
 
-        private void getAeroflySdkLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void GetAeroflySdkLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             System.Diagnostics.Process.Start("https://www.aerofly-sim.de/aerofly_fs_2_sdk/");
         }
 
         private void AfsSceneryFolderTextBox_TextChanged(object sender, EventArgs e)
         {
-            this.afsSceneryFolderTextBox.Text = pathWithTrailingDirectorySeparatorChar(this.afsSceneryFolderTextBox.Text);
+            this.afsSceneryFolderTextBox.Text = PathWithTrailingDirectorySeparatorChar(this.afsSceneryFolderTextBox.Text);
             this.afsSceneryFolderTextBox.Text = this.afsSceneryFolderTextBox.Text.ToLower();
             this.afsSceneryFolderTextBox.Text = this.afsSceneryFolderTextBox.Text.Replace("\\\\", "\\");
 
