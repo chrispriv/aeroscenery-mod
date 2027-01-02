@@ -151,6 +151,11 @@ namespace AeroScenery
             }
         }
 
+        public bool ActionsAreRunning
+        {
+            get { return this.mainForm != null && this.mainForm.ActionsRunning; }
+        }
+
         public void Initialize()
         {
             // Create settings if required and read them
@@ -418,69 +423,7 @@ namespace AeroScenery
                     // (do this new as first step, so that the images are available for optional water masking after stiching)
                     if (((this.Settings.RunTreesDetectionMask.GetValueOrDefault(false) && this.Settings.RunTreesDetection.GetValueOrDefault(false)) || this.Settings.WaterMaskingProcessing.GetValueOrDefault(false)) && this.mainForm.ActionsRunning)
                     {
-                        // Do we have a directory for the afs grid square and this orthophoto source
-                        if (!Directory.Exists(tileDownloadDirectoryMask))
-                        {
-                            Directory.CreateDirectory(tileDownloadDirectoryMask);
-                        }
-                        // Orthoimages are only downloaded once (directory must be deleted to force a new download)
-                        if (!Directory.Exists(stitchedTilesDirectoryMask))
-                        {
-                            Directory.CreateDirectory(stitchedTilesDirectoryMask);
-
-                            this.mainForm.UpdateChildTaskLabel($"Calculating Masking Image Tiles To Download");
-                            log.Info("Calculating Masking Image Tiles To Download");
-
-                            GenericOrthophotoSource orthophotoSourceInstance = null;
-
-                            imageTiles = cartoDBLightOrthomapSource.ImageTilesForGridSquares(afs2GridSquare, settings.ZoomLevel.Value);
-                            orthophotoSourceInstance = cartoDBLightOrthomapSource;
-
-                            this.mainForm.UpdateChildTaskLabel($"Downloading Masking Image Tiles");
-                            log.Info("Downloading Masking Image Tiles");
-
-                            // Capture the progress of each thread
-                            var downloadThreadProgress = new Progress<DownloadThreadProgress>();
-                            downloadThreadProgress.ProgressChanged += DownloadThreadProgress_ProgressChanged;
-                            this.ResetDownloadThreadProgressTotals();
-
-                            // Send the masking image tiles to the download manager
-                            await downloadManager.DownloadImageTiles(OrthophotoSource.CartoDBLight, imageTiles, downloadThreadProgress, tileDownloadDirectoryMask, orthophotoSourceInstance, Convert.ToInt16(settings.SimultaneousDownloads));
-
-                            // Check & Fix missing Masking Image Tiles using a PS1 PowerShell-Script
-                            log.Info("Check & Fix missing Masking Image Tiles using a PS1 PowerShell-Script");
-                            var proc = new Process
-                            {
-                                StartInfo = new ProcessStartInfo
-                                {
-                                    FileName = @"powershell.exe",
-                                    Arguments = $@"-NoProfile -ExecutionPolicy ByPass -File ""{tileDownloadDirectoryMask}\_imagetiles_download_catalog.ps1""",
-                                    UseShellExecute = false,
-                                    RedirectStandardOutput = false,
-                                    RedirectStandardError = false,
-                                    CreateNoWindow = false,
-                                    WorkingDirectory = $@"{tileDownloadDirectoryMask}\"
-                                }
-                            };
-
-                            proc.Start();
-                            // Wait for termination of tile fix, before go on with stiching image, if Stich Image is selected as next step (else going on without waiting)
-                            proc.WaitForExit();
-                            await Task.Delay(100);
-
-                            // Stitch Masking Image Tiles
-                            this.mainForm.UpdateChildTaskLabel($"Stitching Masking Image Tiles");
-                            log.Info("Stitching Masking Image Tiles");
-
-                            // Capture the progress of the tile stitcher
-                            var tileStitcherProgress = new Progress<TileStitcherProgress>();
-                            tileStitcherProgress.ProgressChanged += TileStitcherProgress_ProgressChanged;
-
-                            //await this.tileStitcher.StitchImageTilesAsync(tileDownloadDirectoryMask, stitchedTilesDirectoryMask, true, OrthophotoSource.CartoDBLight, tileStitcherProgress);
-                            await this.tileStitcher.StitchImageTilesAsync(tileDownloadDirectoryMask, stitchedTilesDirectoryMask, "", true, OrthophotoSource.CartoDBLight, tileStitcherProgress);
-
-                        }
-
+                        await this.EnsureCartoMaskImagesAsync(afs2GridSquare, tileDownloadDirectoryMask, stitchedTilesDirectoryMask);
                     }
 
                     // 2.Download of the image tiles
@@ -499,10 +442,8 @@ namespace AeroScenery
                             Directory.CreateDirectory(this.settings.WorkingDirectory + afs2GridSquare.Name);
                         }
 
-                        if (!Directory.Exists(tileDownloadDirectory))
-                        {
-                            Directory.CreateDirectory(tileDownloadDirectory);
-                        }
+                        // The zoom download folder is created only by Download Image Tiles.
+                        // Stitch and later steps must not leave an empty ## folder behind.
 
                         if (!Directory.Exists(stitchedTilesDirectory))
                         {
@@ -513,6 +454,11 @@ namespace AeroScenery
                     // Download Image Tiles
                     if (this.Settings.DownloadImageTiles.Value && this.mainForm.ActionsRunning)
                     {
+                        if (!Directory.Exists(tileDownloadDirectory))
+                        {
+                            Directory.CreateDirectory(tileDownloadDirectory);
+                        }
+
                         this.mainForm.UpdateChildTaskLabel($"Calculating Image Tiles To Download");
                         log.Info("Calculating Image Tiles To Download");
 
@@ -651,6 +597,12 @@ namespace AeroScenery
                     // Check & Fix missing Image Tiles using a PS1 PowerShell-Script (PowerSell-Script has been written before, as a part of DownloadMagaer-Process)
                     if (this.Settings.FixMissingTilesProcessing.Value && this.mainForm.ActionsRunning) 
                     {
+                        if (!Directory.Exists(tileDownloadDirectory) || !File.Exists(tileDownloadDirectory + "_imagetiles_download_catalog.ps1"))
+                        {
+                            log.WarnFormat("Downloaded image tiles are missing for grid square {0} in {1}. Fix missing tiles was skipped.", afs2GridSquare.Name, tileDownloadDirectory);
+                        }
+                        else
+                        {
                         log.Info("Check & Fix missing Image Tiles using a PS1 PowerShell-Script");
                         var proc = new Process
                         {
@@ -673,19 +625,36 @@ namespace AeroScenery
                             proc.WaitForExit();
                         }
                         await Task.Delay(100);
+                        }
                     }
 
                     // 3. Stitching Tiles to Images incl. optinal colorisation and water masking 
                     if (this.Settings.StitchImageTiles.Value && this.mainForm.ActionsRunning)
                     {
-                        this.mainForm.UpdateChildTaskLabel($"Stitching Image Tiles");
-                        log.Info("Stitching Image Tiles");
-
                         // Capture the progress of the tile stitcher
                         var tileStitcherProgress = new Progress<TileStitcherProgress>();
                         tileStitcherProgress.ProgressChanged += TileStitcherProgress_ProgressChanged;
 
-                        await this.tileStitcher.StitchImageTilesAsync(tileDownloadDirectory, stitchedTilesDirectory, stitchedTilesDirectoryMask, true, settings.OrthophotoSource.Value, tileStitcherProgress);
+                        if (!this.HasDownloadedImageTiles(tileDownloadDirectory))
+                        {
+                            bool adjusted = await this.TryAdjustExistingStitchedImagesAsync(
+                                afs2GridSquare,
+                                tileDownloadDirectory,
+                                stitchedTilesDirectory,
+                                tileDownloadDirectoryMask,
+                                stitchedTilesDirectoryMask,
+                                tileStitcherProgress);
+                            if (!adjusted && !this.mainForm.ActionsRunning)
+                            {
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            this.mainForm.UpdateChildTaskLabel($"Stitching Image Tiles");
+                            log.Info("Stitching Image Tiles");
+                            await this.tileStitcher.StitchImageTilesAsync(tileDownloadDirectory, stitchedTilesDirectory, stitchedTilesDirectoryMask, true, settings.OrthophotoSource.Value, tileStitcherProgress);
+                        }
                     }
 
                     // 4. Generate AFS Metadata Files (incl. optional working structure for convertion for mobile devices)
@@ -1394,6 +1363,252 @@ namespace AeroScenery
             }
         }
         */
+
+        /// <summary>
+        /// Makes sure stitched CartoDB mask images exist. Downloads and stitches them when they are missing.
+        /// </summary>
+        private async Task EnsureCartoMaskImagesAsync(
+            AFS2GridSquare afs2GridSquare,
+            string tileDownloadDirectoryMask,
+            string stitchedTilesDirectoryMask)
+        {
+            if (this.HasStitchedMaskImages(stitchedTilesDirectoryMask))
+            {
+                log.InfoFormat("CartoDB mask images are already present in {0}", stitchedTilesDirectoryMask);
+                return;
+            }
+
+            if (!Directory.Exists(tileDownloadDirectoryMask))
+            {
+                Directory.CreateDirectory(tileDownloadDirectoryMask);
+            }
+
+            if (!Directory.Exists(stitchedTilesDirectoryMask))
+            {
+                Directory.CreateDirectory(stitchedTilesDirectoryMask);
+            }
+
+            if (!this.HasDownloadedImageTiles(tileDownloadDirectoryMask))
+            {
+                this.mainForm.UpdateChildTaskLabel("Calculating Masking Image Tiles To Download");
+                log.Info("Calculating Masking Image Tiles To Download");
+
+                this.imageTiles = this.cartoDBLightOrthomapSource.ImageTilesForGridSquares(afs2GridSquare, this.settings.ZoomLevel.Value);
+
+                this.mainForm.UpdateChildTaskLabel("Downloading Masking Image Tiles");
+                log.Info("Downloading Masking Image Tiles");
+
+                var downloadThreadProgress = new Progress<DownloadThreadProgress>();
+                downloadThreadProgress.ProgressChanged += DownloadThreadProgress_ProgressChanged;
+                this.ResetDownloadThreadProgressTotals();
+
+                await this.downloadManager.DownloadImageTiles(
+                    OrthophotoSource.CartoDBLight,
+                    this.imageTiles,
+                    downloadThreadProgress,
+                    tileDownloadDirectoryMask,
+                    this.cartoDBLightOrthomapSource,
+                    Convert.ToInt16(this.settings.SimultaneousDownloads));
+
+                if (!this.mainForm.ActionsRunning)
+                {
+                    return;
+                }
+            }
+
+            string catalogPath = tileDownloadDirectoryMask + "_imagetiles_download_catalog.ps1";
+            if (File.Exists(catalogPath))
+            {
+                log.Info("Check & Fix missing Masking Image Tiles using a PS1 PowerShell-Script");
+                var proc = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        FileName = @"powershell.exe",
+                        Arguments = $@"-NoProfile -ExecutionPolicy ByPass -File ""{catalogPath}""",
+                        UseShellExecute = false,
+                        RedirectStandardOutput = false,
+                        RedirectStandardError = false,
+                        CreateNoWindow = false,
+                        WorkingDirectory = tileDownloadDirectoryMask
+                    }
+                };
+
+                proc.Start();
+                proc.WaitForExit();
+                await Task.Delay(100);
+            }
+
+            if (!this.mainForm.ActionsRunning)
+            {
+                return;
+            }
+
+            this.mainForm.UpdateChildTaskLabel("Stitching Masking Image Tiles");
+            log.Info("Stitching Masking Image Tiles");
+
+            var tileStitcherProgress = new Progress<TileStitcherProgress>();
+            tileStitcherProgress.ProgressChanged += TileStitcherProgress_ProgressChanged;
+            await this.tileStitcher.StitchImageTilesAsync(tileDownloadDirectoryMask, stitchedTilesDirectoryMask, "", true, OrthophotoSource.CartoDBLight, tileStitcherProgress);
+        }
+
+        private bool HasStitchedMaskImages(string stitchedTilesDirectoryMask)
+        {
+            return Directory.Exists(stitchedTilesDirectoryMask)
+                && Directory.EnumerateFiles(stitchedTilesDirectoryMask, "c-mask_*_stitch_*.png").Any();
+        }
+
+        private bool HasDownloadedImageTiles(string tileDownloadDirectory)
+        {
+            return Directory.Exists(tileDownloadDirectory)
+                && Directory.EnumerateFiles(tileDownloadDirectory, "*.aero").Any();
+        }
+
+        private bool HasStitchedImages(string stitchedTilesDirectory)
+        {
+            return this.tileStitcher.GetCanonicalStitchedImageFiles(stitchedTilesDirectory).Length > 0;
+        }
+
+        /// <summary>
+        /// When the downloaded tiles are gone, offer to apply Adjust Stitched Images to the existing stitched PNGs.
+        /// Returns true when those images were adjusted. Cancel stops the rest of the run.
+        /// </summary>
+        private async Task<bool> TryAdjustExistingStitchedImagesAsync(
+            AFS2GridSquare afs2GridSquare,
+            string tileDownloadDirectory,
+            string stitchedTilesDirectory,
+            string tileDownloadDirectoryMask,
+            string stitchedTilesDirectoryMask,
+            IProgress<TileStitcherProgress> progress)
+        {
+            log.WarnFormat("Downloaded image tiles are missing for grid square {0} in {1}.", afs2GridSquare.Name, tileDownloadDirectory);
+
+            bool adjustEnabled = this.settings.EnableImageProcessing.GetValueOrDefault(false);
+            bool stitchedPresent = this.HasStitchedImages(stitchedTilesDirectory);
+            bool overlaySource = this.settings.OrthophotoSource == OrthophotoSource.GoogleMaps
+                || this.settings.OrthophotoSource == OrthophotoSource.GoogleRoads
+                || this.settings.OrthophotoSource == OrthophotoSource.OSMMaps
+                || this.settings.OrthophotoSource == OrthophotoSource.CartoDBLight;
+
+            if (!stitchedPresent || !adjustEnabled || overlaySource)
+            {
+                string reason;
+                if (!stitchedPresent)
+                {
+                    reason = "No stitched images were found either, so stitching cannot run.";
+                }
+                else if (!adjustEnabled)
+                {
+                    reason = "Stitched images are present. Turn on Adjust Stitched Images in Settings if you want to adjust those existing images instead.";
+                }
+                else
+                {
+                    reason = "The current image source does not use Adjust Stitched Images, so the existing stitched images were left unchanged.";
+                }
+
+                this.ShowActionMessage(
+                    String.Format("Downloaded image tiles are missing for grid square {0}.\n{1}", afs2GridSquare.Name, reason),
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+
+            DialogResult choice = this.AskToAdjustExistingStitchedImages(afs2GridSquare.Name);
+            if (choice != DialogResult.Yes)
+            {
+                log.InfoFormat("Adjusting existing stitched images was cancelled for grid square {0}.", afs2GridSquare.Name);
+                this.StopActionsFromDialog();
+                return false;
+            }
+
+            bool applyWaterMasking = this.settings.WaterMaskingEnable.GetValueOrDefault(false)
+                && this.settings.WaterMaskingProcessing.GetValueOrDefault(false);
+            if (applyWaterMasking)
+            {
+                await this.EnsureCartoMaskImagesAsync(afs2GridSquare, tileDownloadDirectoryMask, stitchedTilesDirectoryMask);
+                if (!this.mainForm.ActionsRunning)
+                {
+                    return false;
+                }
+            }
+
+            this.mainForm.UpdateChildTaskLabel("Adjusting stitched images");
+            log.InfoFormat("Adjusting existing stitched images for grid square {0}", afs2GridSquare.Name);
+            await this.tileStitcher.AdjustExistingStitchedImagesAsync(
+                stitchedTilesDirectory,
+                stitchedTilesDirectoryMask,
+                this.settings.OrthophotoSource.Value,
+                progress);
+            return this.mainForm.ActionsRunning;
+        }
+
+        private DialogResult AskToAdjustExistingStitchedImages(string gridSquareName)
+        {
+            string message =
+                "Downloaded image tiles are missing for grid square " + gridSquareName + ".\n" +
+                "Stitching cannot run without those tiles.\n\n" +
+                "Stitched images are present and Adjust Stitched Images is on.\n" +
+                "Apply the current image adjustments directly to the existing stitched images?\n\n" +
+                "The stitched files will be overwritten.\n" +
+                "A backup copy is created once in the backup folder if it is not already there.";
+
+            return this.ShowActionChoice(message);
+        }
+
+        private DialogResult ShowActionChoice(string message)
+        {
+            DialogResult result = DialogResult.Cancel;
+            Action show = () =>
+            {
+                var messageBox = new CustomMessageBox(message, "AeroScenery", MessageBoxIcon.Warning);
+                messageBox.SetButtons(
+                    new string[] { "Cancel", "Apply" },
+                    new DialogResult[] { DialogResult.Cancel, DialogResult.Yes },
+                    1);
+                result = messageBox.ShowDialog(this.mainForm);
+            };
+
+            if (this.mainForm.InvokeRequired)
+            {
+                this.mainForm.Invoke(show);
+            }
+            else
+            {
+                show();
+            }
+
+            return result;
+        }
+
+        private void ShowActionMessage(string message, MessageBoxIcon icon)
+        {
+            Action show = () =>
+            {
+                var messageBox = new CustomMessageBox(message, "AeroScenery", icon);
+                messageBox.ShowDialog(this.mainForm);
+            };
+
+            if (this.mainForm.InvokeRequired)
+            {
+                this.mainForm.Invoke(show);
+            }
+            else
+            {
+                show();
+            }
+        }
+
+        private void StopActionsFromDialog()
+        {
+            Action stop = () => { this.mainForm.ActionsRunning = false; };
+            if (this.mainForm.InvokeRequired)
+            {
+                this.mainForm.Invoke(stop);
+            }
+            else
+            {
+                stop();
+            }
+        }
 
         /// <summary>Stores Generate AID/TMC options for this square so Tile Info can show them later.</summary>
         private void SaveGenerateAidTmcRecord(AFS2GridSquare afs2GridSquare)

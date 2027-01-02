@@ -62,7 +62,7 @@ namespace AeroScenery.UI
             ToolTip toolTip6 = new ToolTip();
             toolTip6.IsBalloon = true;
             toolTip6.InitialDelay = 500;
-            toolTip6.SetToolTip(this.imageProcessingHelpImage, "Adjust images before GeoConvert.\nAfter changing the parameters, run the single step 'Stitch Image Tiles' again to apply them.\n'Remove alpha channel' replaces the sea alpha channel with a default dark blue (masked Google images only).");
+            toolTip6.SetToolTip(this.imageProcessingHelpImage, "Adjust images before GeoConvert.\nAfter changing the parameters, run the single step 'Stitch Image Tiles' again to apply them.\nIf the downloaded image tiles are gone, that step can adjust the existing stitched images instead. Those files are overwritten. A backup copy is created once in the stitched folder's backup directory if it is not already there.\n'Remove alpha channel' replaces the sea alpha channel with a default dark blue (masked Google images only).");
 
             this.sequentialGeoConvertToolTip = new ToolTip();
             this.sequentialGeoConvertToolTip.IsBalloon = true;

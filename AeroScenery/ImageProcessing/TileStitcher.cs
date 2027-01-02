@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -56,6 +57,11 @@ namespace AeroScenery.ImageProcessing
                 // Get the top left tile X & Y and the bottom right tile X & Y
                 // We can work everything else out from this
                 this.GetStartingAndEndTileXY(tileDownloadDirectory, out startTileX, out startTileY, out endTileX, out endTileY, out tileCount);
+
+                if (tileCount == 0)
+                {
+                    log.WarnFormat("No downloaded image tiles found in {0}. Stitching was skipped.", tileDownloadDirectory);
+                }
 
                 if (tileCount > 0)
                 {
@@ -446,6 +452,326 @@ namespace AeroScenery.ImageProcessing
             });
         }
 
+
+        /// <summary>
+        /// Applies the current Adjust Stitched Images settings to PNG files already in the stitched folder.
+        /// Used when the downloaded tiles are gone and the stitched images are the remaining source.
+        /// Water masking runs afterwards when that option is on, using the CartoDB mask images.
+        /// </summary>
+        public async Task AdjustExistingStitchedImagesAsync(string stitchedTilesDirectory, string stitchedMaskTilesDirectory, OrthophotoSource orthophotoSource, IProgress<TileStitcherProgress> progress)
+        {
+            await Task.Run(() =>
+            {
+                var settings = AeroSceneryManager.Instance.Settings;
+                bool skipOverlaySources = (orthophotoSource == OrthophotoSource.GoogleMaps)
+                    || (orthophotoSource == OrthophotoSource.GoogleRoads)
+                    || (orthophotoSource == OrthophotoSource.OSMMaps)
+                    || (orthophotoSource == OrthophotoSource.CartoDBLight);
+
+                if (settings == null || !settings.EnableImageProcessing.GetValueOrDefault(false) || skipOverlaySources)
+                {
+                    log.Warn("Adjust Stitched Images is off, or the current image source does not use these adjustments. Existing stitched images were left unchanged.");
+                    return;
+                }
+
+                if (!Directory.Exists(stitchedTilesDirectory))
+                {
+                    log.WarnFormat("No stitched image folder found: {0}", stitchedTilesDirectory);
+                    return;
+                }
+
+                string[] stitchedFiles = this.GetCanonicalStitchedImageFiles(stitchedTilesDirectory);
+                if (stitchedFiles.Length == 0)
+                {
+                    log.WarnFormat("No stitched images found in {0}", stitchedTilesDirectory);
+                    return;
+                }
+
+                this.BackupStitchedImagesOnce(stitchedTilesDirectory, stitchedFiles);
+
+                this.imageProcessingFilters = new ImageProcessingFilters();
+                bool removeAlpha = settings.RemoveAlphaChannelAdjustment.GetValueOrDefault(false);
+                bool applyWaterMasking = settings.WaterMaskingEnable.GetValueOrDefault(false)
+                    && settings.WaterMaskingProcessing.GetValueOrDefault(false);
+                var imageProcessingSettings = this.CreateImageProcessingSettings(settings);
+                var tileStitcherProgress = new TileStitcherProgress();
+                tileStitcherProgress.TotalStitchedImages = stitchedFiles.Length;
+                tileStitcherProgress.TotalImageTilesForCurrentStitchedImage = 1;
+
+                log.InfoFormat("Adjusting {0} existing stitched image(s) in {1}", stitchedFiles.Length, stitchedTilesDirectory);
+
+                for (int i = 0; i < stitchedFiles.Length; i++)
+                {
+                    if (!AeroSceneryManager.Instance.ActionsAreRunning)
+                    {
+                        log.Info("Adjusting existing stitched images was stopped.");
+                        return;
+                    }
+
+                    string stitchPath = stitchedFiles[i];
+                    string stitchFilename = Path.GetFileName(stitchPath);
+                    tileStitcherProgress.CurrentStitchedImage = i;
+                    tileStitcherProgress.CurrentTilesRenderedForCurrentStitchedImage = 0;
+                    if (progress != null)
+                    {
+                        progress.Report(tileStitcherProgress);
+                    }
+
+                    try
+                    {
+                        log.InfoFormat("Starting Image processing on existing stitched image {0}", stitchFilename);
+                        this.AdjustOneStitchedImage(stitchPath, imageProcessingSettings, removeAlpha, applyWaterMasking, stitchedMaskTilesDirectory);
+                        tileStitcherProgress.CurrentStitchedImage = i + 1;
+                        tileStitcherProgress.CurrentTilesRenderedForCurrentStitchedImage = 1;
+                        if (progress != null)
+                        {
+                            progress.Report(tileStitcherProgress);
+                        }
+                        log.InfoFormat("Saved adjusted stitched image {0}", stitchFilename);
+                    }
+                    catch (OutOfMemoryException ex)
+                    {
+                        log.Error("Not enough memory to adjust stitched image " + stitchFilename, ex);
+                        var messageBox = new CustomMessageBox(
+                            "Not enough memory to adjust the stitched images. Close other programs and try again.",
+                            "AeroScenery",
+                            MessageBoxIcon.Error);
+                        messageBox.ShowDialog();
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("Failed to adjust stitched image " + stitchFilename, ex);
+                        var messageBox = new CustomMessageBox(
+                            String.Format("Could not adjust the stitched image {0}.", stitchFilename),
+                            "AeroScenery",
+                            MessageBoxIcon.Error);
+                        messageBox.ShowDialog();
+                        return;
+                    }
+
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
+                }
+            });
+        }
+
+        /// <summary>
+        /// Stitched orthophoto files use the stitch name written by this program.
+        /// Copy/paste backups such as "name - Copy.png" stay out of the adjust loop.
+        /// </summary>
+        public string[] GetCanonicalStitchedImageFiles(string stitchedTilesDirectory)
+        {
+            if (String.IsNullOrEmpty(stitchedTilesDirectory) || !Directory.Exists(stitchedTilesDirectory))
+            {
+                return new string[0];
+            }
+
+            var namePattern = new Regex(@"^[A-Za-z0-9._-]+_\d+_stitch_\d+_\d+\.png$", RegexOptions.IgnoreCase);
+            string[] files = Directory.GetFiles(stitchedTilesDirectory, "*_stitch_*.png")
+                .Where(path => namePattern.IsMatch(Path.GetFileName(path)))
+                .ToArray();
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            return files;
+        }
+
+        /// <summary>
+        /// Copies each stitched image into backup once. An existing backup file is left unchanged.
+        /// </summary>
+        private void BackupStitchedImagesOnce(string stitchedTilesDirectory, string[] stitchedFiles)
+        {
+            string backupDirectory = Path.Combine(stitchedTilesDirectory, "backup");
+            if (!Directory.Exists(backupDirectory))
+            {
+                Directory.CreateDirectory(backupDirectory);
+                log.InfoFormat("Created stitched image backup folder {0}", backupDirectory);
+            }
+
+            int copied = 0;
+            int kept = 0;
+            foreach (string stitchPath in stitchedFiles)
+            {
+                string backupPath = Path.Combine(backupDirectory, Path.GetFileName(stitchPath));
+                if (File.Exists(backupPath))
+                {
+                    kept++;
+                    continue;
+                }
+
+                File.Copy(stitchPath, backupPath, false);
+                copied++;
+            }
+
+            log.InfoFormat("Stitched image backup: {0} copied, {1} already present in {2}", copied, kept, backupDirectory);
+        }
+
+        private ImageProcessingSettings CreateImageProcessingSettings(Settings settings)
+        {
+            var imageProcessingSettings = new ImageProcessingSettings();
+            imageProcessingSettings.BrightnessAdjustment = settings.BrightnessAdjustment;
+            imageProcessingSettings.ContrastAdjustment = settings.ContrastAdjustment;
+            imageProcessingSettings.SaturationAdjustment = settings.SaturationAdjustment;
+            imageProcessingSettings.SharpnessAdjustment = settings.SharpnessAdjustment;
+            imageProcessingSettings.RedAdjustment = settings.RedAdjustment;
+            imageProcessingSettings.GreenAdjustment = settings.GreenAdjustment;
+            imageProcessingSettings.BlueAdjustment = settings.BlueAdjustment;
+            imageProcessingSettings.GammaAdjustment = settings.GammaAdjustment;
+            imageProcessingSettings.BleachAdjustment = settings.BleachAdjustment;
+            imageProcessingSettings.VibranceAdjustment = settings.VibranceAdjustment;
+            imageProcessingSettings.SnowGroundCover = settings.SnowGroundCover;
+            return imageProcessingSettings;
+        }
+
+        private void AdjustOneStitchedImage(string stitchPath, ImageProcessingSettings imageProcessingSettings, bool removeAlpha, bool applyWaterMasking, string stitchedMaskTilesDirectory)
+        {
+            string tempPath = stitchPath + ".adjusting.png";
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+
+            try
+            {
+                byte[] fileBytes = File.ReadAllBytes(stitchPath);
+                using (var stream = new MemoryStream(fileBytes))
+                using (var loaded = new Bitmap(stream))
+                {
+                    Bitmap bitmap = loaded;
+                    Bitmap converted = null;
+                    try
+                    {
+                        if (loaded.PixelFormat != PixelFormat.Format32bppArgb)
+                        {
+                            converted = new Bitmap(loaded.Width, loaded.Height, PixelFormat.Format32bppArgb);
+                            using (var graphics = Graphics.FromImage(converted))
+                            {
+                                graphics.DrawImage(loaded, 0, 0, loaded.Width, loaded.Height);
+                            }
+                            bitmap = converted;
+                        }
+
+                        this.imageProcessingFilters.ApplyFilters(imageProcessingSettings, bitmap);
+
+                        if (removeAlpha)
+                        {
+                            this.ReplaceTransparentPixels(bitmap);
+                        }
+
+                        if (applyWaterMasking)
+                        {
+                            this.ApplyWaterMaskingToStitchedImage(bitmap, stitchPath, stitchedMaskTilesDirectory);
+                        }
+
+                        bitmap.Save(tempPath, ImageFormat.Png);
+                    }
+                    finally
+                    {
+                        if (converted != null)
+                        {
+                            converted.Dispose();
+                        }
+                    }
+                }
+
+                File.Replace(tempPath, stitchPath, null);
+            }
+            catch
+            {
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+                throw;
+            }
+        }
+
+        private void ApplyWaterMaskingToStitchedImage(Bitmap bitmap, string stitchPath, string stitchedMaskTilesDirectory)
+        {
+            string stitchFilename = Path.GetFileName(stitchPath);
+            Match match = Regex.Match(stitchFilename, @"_(\d+)_stitch_(\d+)_(\d+)\.png$", RegexOptions.IgnoreCase);
+            if (!match.Success)
+            {
+                log.WarnFormat("Could not match a CartoDB mask image for {0}", stitchFilename);
+                return;
+            }
+
+            int zoomLevel = int.Parse(match.Groups[1].Value);
+            string maskFilename = String.Format("c-mask_{0}_stitch_{1}_{2}.png", zoomLevel, match.Groups[2].Value, match.Groups[3].Value);
+            string maskPath = Path.Combine(stitchedMaskTilesDirectory ?? "", maskFilename);
+            if (!File.Exists(maskPath))
+            {
+                log.InfoFormat("OSM file not found for water masking: {0}", maskPath);
+                return;
+            }
+
+            var settings = AeroSceneryManager.Instance.Settings;
+            var detector = new OsmFeatureDetector();
+            var matrix = detector.DetectFeatures(maskPath);
+            if (matrix.Width != bitmap.Width || matrix.Height != bitmap.Height)
+            {
+                log.WarnFormat("CartoDB mask image {0} is {1}x{2}, but the stitched image is {3}x{4}. Water masking was skipped.",
+                    maskFilename, matrix.Width, matrix.Height, bitmap.Width, bitmap.Height);
+                return;
+            }
+
+            var coastDistanceBuilder = new WaterDistanceMatrixBuilder();
+            var distanceMatrix = coastDistanceBuilder.BuildWaterDistanceMatrix(matrix);
+
+            log.InfoFormat("Applying water masking to existing stitched image {0}", stitchFilename);
+            int zoomFactor = (int)Math.Pow(2, zoomLevel - 12);
+            int fadeThreshold = (int)(Math.Pow(settings.WaterFadeThresholdDistance.Value, 2)) * zoomFactor;
+            int replaceThreshold = (int)(Math.Pow(settings.WaterReplaceThresholdDistance.Value, 2)) * zoomFactor;
+            var waterMasker = new WaterMaskingEngine(fadeThreshold: fadeThreshold, hardThreshold: replaceThreshold);
+
+            Rectangle rect = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
+            BitmapData bmpData = bitmap.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            try
+            {
+                unsafe
+                {
+                    byte* ptr = (byte*)bmpData.Scan0;
+                    waterMasker.ApplyWaterMask(ptr, bitmap.Width, bitmap.Height, bmpData.Stride, matrix, distanceMatrix);
+                }
+            }
+            finally
+            {
+                bitmap.UnlockBits(bmpData);
+            }
+        }
+
+        private void ReplaceTransparentPixels(Bitmap bitmap)
+        {
+            Rectangle rect = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
+            BitmapData bmpData = bitmap.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            try
+            {
+                unsafe
+                {
+                    byte* ptr = (byte*)bmpData.Scan0;
+                    int stride = bmpData.Stride;
+                    for (int y = 0; y < bitmap.Height; y++)
+                    {
+                        byte* row = ptr + (y * stride);
+                        for (int x = 0; x < bitmap.Width; x++)
+                        {
+                            byte* pixel = row + x * 4;
+                            if (pixel[3] == 0)
+                            {
+                                pixel[0] = 30;
+                                pixel[1] = 20;
+                                pixel[2] = 10;
+                                pixel[3] = 255;
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                bitmap.UnlockBits(bmpData);
+            }
+        }
 
         public void CropBitmap(Bitmap bitmap, Rectangle rectangle, string stitchedTilesDirectory, string stitchFilename)
         {
